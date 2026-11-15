@@ -86,7 +86,7 @@
   .filters>div{min-width:0}
   .filters>div input,.filters>div select{width:100%;min-width:0;flex:none}
   .chk{display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer}
-  .chk input{width:auto}
+  label.chk input{width:18px;height:18px;min-width:0;flex:none;padding:0;accent-color:var(--green)}
   .banner{padding:10px 14px;background:var(--amber-bg);border:1px solid var(--amber);color:#7A5300;border-radius:12px;font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
   .banner.danger{background:var(--red-bg);border-color:var(--red);color:#8A2F1E}
   .banner code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:.8em;word-break:break-all}
@@ -150,7 +150,13 @@
   .card.hero .val{color:#fff;position:relative}
   .card .sub{font-size:12.5px;color:var(--muted);margin-top:8px}
   .card.hero .sub{color:rgba(167,232,198,.75);position:relative}
-  .cards4{grid-template-columns:repeat(4,1fr);gap:16px}
+  .cards4{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .cards4 .hero{grid-column:span 2}
+  .cards4 .card{min-width:0}
+  @media(min-width:1500px){ .cards4{grid-template-columns:repeat(6,minmax(0,1fr))} }
+  /* t1/t2 só tinham estilo dentro de .row — nas tabelas (.trow) saíam sem peso nem cor */
+  .trow .t1{font-weight:600;font-size:.92rem}
+  .trow .t2{font-size:.78rem;color:var(--muted);margin-top:2px}
   .grid57{display:grid;grid-template-columns:5fr 7fr;gap:18px;margin-bottom:18px}
   .grid57 .panel{margin-bottom:0}
   .gridPrev{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
@@ -233,7 +239,19 @@
     .pageheading h1{font-size:23px}
     .contentcol main{padding:0 16px 110px}
     .btn.newtx{display:none}
-    .cards4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+    .cards4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    /* tabelas (contas fixas, ativos): as colunas têm largura fixa e no celular não sobrava
+       nada pro nome, que quebrava uma palavra por linha por baixo dos valores. Aqui a linha
+       vira dois andares: nome em cima, valor/status/ações embaixo. Só linhas com 3+ células —
+       as de total (rótulo + valor) continuam numa linha só. */
+    .thead{display:none}
+    .trow{flex-wrap:wrap;row-gap:8px;padding:13px 16px}
+    .trow>:first-child:nth-last-child(n+3){flex:1 1 100%!important}
+    .trow>:first-child:nth-last-child(n+3)~*{width:auto!important}
+    .trow>:first-child:nth-last-child(n+3)~:last-child{margin-left:auto}
+    /* contas fixas: o valor sobe pra linha do nome; embaixo ficam dia, status e ações */
+    #recList .trow>:first-child:nth-last-child(n+3){flex:1 1 calc(100% - 170px)!important;order:-2}
+    #recList .trow>.amt{order:-1}
     .grid57,.gridPrev,.gridBudget,.gridInv,.gridNW,.gridPlan,.grid3{grid-template-columns:1fr}
     /* cards mais compactos: com 2 colunas em tela estreita, o valor em mono estourava a caixa */
     .card{padding:16px}
