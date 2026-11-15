@@ -12,6 +12,15 @@
 <meta name="apple-mobile-web-app-title" content="Saldo">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23164A38'/%3E%3Crect x='13' y='20' width='32' height='24' rx='5' fill='%23F4EFE4'/%3E%3Ccircle cx='45' cy='32' r='7' fill='%23164A38' stroke='%23F4EFE4' stroke-width='3'/%3E%3C/svg%3E">
+<script>
+  // antes do CSS pintar: decide o tema (claro, escuro ou o do sistema) pra não piscar
+  (function(){
+    var t = 'auto';
+    try{ t = localStorage.getItem('saldoTheme') || 'auto'; }catch(e){}
+    var dark = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,6 +31,18 @@
     --green:#1C8F5A; --red:#C15442; --blue:#4A73C4; --amber:#E4A33A;
     --green-bg:#E3F3EA; --red-bg:#FBEAE6; --amber-bg:#FBF0E3;
     --shadow:0 1px 3px rgba(16,40,30,.08);
+    --head:#12503B; --navbg:rgba(255,255,255,.95);
+  }
+  /* tema escuro: só troca as variáveis. data-theme é resolvido por um script no <head>
+     (automático segue o sistema), então não pisca claro antes de escurecer. */
+  :root[data-theme="dark"]{
+    --bg:#0E1512; --card:#172019; --card2:#1F2B24; --text:#E4ECE7; --muted:#9AAAA1; --dim:#6E7E76;
+    --line:#26342C;
+    --green:#3BB57A; --red:#E07A6A; --blue:#7FA2E8; --amber:#E8B45C;
+    --green-bg:#16352A; --red-bg:#3B201C; --amber-bg:#3A2D15;
+    --shadow:0 1px 3px rgba(0,0,0,.45);
+    --head:#CDEBDA; --navbg:rgba(23,32,25,.95);
+    color-scheme:dark;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   /* sem padding-bottom aqui: sobrava do design antigo e virava faixa vazia no fim da
@@ -42,7 +63,7 @@
   .card .lbl{font-size:.8rem;color:var(--muted);font-weight:500;text-transform:none}
   .card .val{font-size:1.4rem;font-weight:600;margin-top:6px;letter-spacing:-.5px}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:18px}
-  .panel h2{font-size:1.05rem;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#12503B}
+  .panel h2{font-size:1.05rem;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--head)}
   .pos{color:var(--green)} .neg{color:var(--red)} .muted{color:var(--muted)}
   .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
   .row:last-child{border-bottom:none}
@@ -127,12 +148,12 @@
      1180px alinhado à esquerda deixava um vazio enorme à direita em telas largas */
   .contentcol main{max-width:none;padding:8px 40px 56px}
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 40px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .topbrand{display:none;align-items:center;gap:9px;font-weight:800;font-size:17px;color:#12503B}
+  .topbrand{display:none;align-items:center;gap:9px;font-weight:800;font-size:17px;color:var(--head)}
   .searchbox{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:11px;padding:9px 14px;width:320px;color:var(--dim)}
   .searchbox input{border:none;background:none;padding:0;font-size:13px;flex:1;color:var(--text)}
   .searchbox input:focus{outline:none}
   .pageheading{margin:28px 0 22px}
-  .pageheading h1{font-size:28px;font-weight:800;letter-spacing:-.6px;color:#12503B}
+  .pageheading h1{font-size:28px;font-weight:800;letter-spacing:-.6px;color:var(--head)}
   .pagedate{font-size:14px;color:var(--muted);margin-top:4px}
   .headctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .monthnav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
@@ -165,7 +186,10 @@
   .grid3 .panel{margin-bottom:0}
   .panel.mini{padding:16px}
   .panel.mini h2{font-size:14px;margin-bottom:10px}
-  .txic{width:34px;height:34px;border-radius:10px;flex-shrink:0;opacity:.9}
+  .txic{width:36px;height:36px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;font-size:17px;line-height:1}
+  .row.tap{cursor:pointer}
+  .row.tap:hover{background:var(--card2)}
+  .row.tap:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
   .gridBudget{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
   .gridInv{display:grid;grid-template-columns:1fr 1.3fr;gap:18px;margin-bottom:18px}
   .gridInv .panel{margin-bottom:0}
@@ -219,7 +243,7 @@
   .appic img{width:60%;height:60%;object-fit:contain;display:block}
   input,select{background:var(--card2)}
   a{color:var(--green)}
-  a:hover{color:#12503B}
+  a:hover{color:var(--head)}
   .privacy .val,.privacy .amt,.privacy .blabel{filter:blur(7px)}
 
   /* navegação mobile: alternador Geral/Patrimônio + barra inferior de ícones */
@@ -230,7 +254,7 @@
     .sidebar{display:none}
     .cat-switch{display:flex;gap:4px;padding:4px;background:var(--card2);border-radius:12px;margin:12px 16px 0}
     .cat-switch button{flex:1;border:none;background:none;padding:9px;border-radius:9px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
-    .cat-switch button.on{background:var(--card);color:#12503B;box-shadow:0 1px 3px rgba(16,40,30,.1)}
+    .cat-switch button.on{background:var(--card);color:var(--head);box-shadow:0 1px 3px rgba(16,40,30,.1)}
     /* viewport-fit=cover deixa o conteúdo ir sob a barra de status quando instalado como app */
     .topbar{padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
     .searchbox{display:none}
@@ -264,7 +288,7 @@
     .panel .cards:not(.cards4){grid-template-columns:1fr}
     /* no máximo 2 campos por linha — com 4 numa linha só eles ficavam espremidos */
     .filters>div,.filters>input,.filters>select{min-width:calc(50% - 4px)}
-    .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;justify-content:space-around;padding:12px 6px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+    .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;justify-content:space-around;padding:12px 6px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--navbg);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
     .bottom-nav button{border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--dim);font-family:inherit;flex:1;padding:2px}
     .bottom-nav button.on{color:var(--green)}
     .bottom-nav span{font-size:11px;font-weight:700}
@@ -316,7 +340,7 @@
   <div class="topbrand"><div class="brand-logo"><i></i></div><b>Saldo</b></div>
   <div class="searchbox">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
-    <input id="globalSearch" placeholder="Buscar transações, metas..." oninput="globalSearchGo(this.value)">
+    <input id="globalSearch" placeholder="Buscar lançamentos em todos os meses..." oninput="globalSearchGo(this.value)">
   </div>
   <div class="headctl">
     <div class="monthnav">
@@ -383,7 +407,7 @@
     <div class="filters">
       <select id="fCat" onchange="renderTx()"></select>
       <select id="fAcc" onchange="renderTx()"></select>
-      <input id="fSearch" placeholder="Buscar..." oninput="renderTx()">
+      <input id="fSearch" placeholder="Buscar em todos os meses..." oninput="renderTx()">
       <div class="menu" id="menuTx" style="flex:none;min-width:0">
         <button type="button" class="menu-btn" onclick="toggleMenu('menuTx')" title="Mais ações" aria-label="Mais ações">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="12" cy="19" r="1.7"></circle></svg>
@@ -440,7 +464,7 @@
     <div class="gridInv">
       <div class="panel">
         <div class="lbl" style="font-size:.85rem;color:var(--muted)">Carteira total</div>
-        <div class="val" id="iCur" style="font-size:1.7rem;color:#12503B;margin-top:4px"></div>
+        <div class="val" id="iCur" style="font-size:1.7rem;color:var(--head);margin-top:4px"></div>
         <div id="iProf" style="font-size:.85rem;font-weight:600;margin-top:4px"></div>
         <div class="sub muted" style="font-size:.78rem;margin-bottom:18px">Total aplicado: <span id="iCost" class="amt"></span></div>
         <div id="invAlloc" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap"></div>
@@ -554,7 +578,7 @@
       <div class="panel">
         <div class="coach-hd">
           <div class="coach-ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 015 5v1a5 5 0 01-10 0V7a5 5 0 015-5zM4 20a8 8 0 0116 0"></path></svg></div>
-          <div><div style="font-weight:700;font-size:14px;color:#12503B">Coach Saldo</div><div class="coach-status" id="aiStatus">● Analisando suas finanças</div></div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--head)">Coach Saldo</div><div class="coach-status" id="aiStatus">● Analisando suas finanças</div></div>
         </div>
         <div id="agentChatLog" style="max-height:340px;overflow-y:auto;margin-bottom:10px"></div>
         <div class="coach-input">
@@ -637,6 +661,7 @@
       <div id="txInstWrap"><label>Parcelar em</label><select id="txInst"></select></div>
     </div>
     <div class="actions">
+      <button type="button" class="btn danger" id="txDelBtn" style="margin-right:auto;display:none" onclick="delTxFromDialog()">Excluir</button>
       <button type="button" class="btn ghost" onclick="dlgTx.close()">Cancelar</button>
       <button class="btn">Salvar</button>
     </div>
@@ -659,7 +684,7 @@
 <!-- DIALOG: recorrente -->
 <dialog id="dlgRec">
   <form method="dialog" onsubmit="return saveRec(event)">
-    <h3>Nova receita/despesa fixa</h3>
+    <h3 id="recDlgTitle">Nova receita/despesa fixa</h3>
     <div class="g2">
       <div><label>Tipo</label>
         <select id="rType" onchange="fillCatSelect(rCat, rType.value==='receita'?CATS_R:CATS_D)">
@@ -680,7 +705,6 @@
       <div><label>Conta de pagamento</label><select id="rAcc"></select></div>
     </div>
     <div id="rSinceWrap"><label>Repetir desde — se já existia antes de você usar o app</label><input id="rSince" type="month"></div>
-    <p class="muted" style="font-size:.75rem">Se marcada como automática, a conta é lançada retroativamente em todos os meses entre a data acima e hoje.</p>
     <div class="actions">
       <button type="button" class="btn ghost" onclick="dlgRec.close()">Cancelar</button>
       <button class="btn">Salvar</button>
@@ -691,7 +715,7 @@
 <!-- DIALOG: conta -->
 <dialog id="dlgAcc">
   <form method="dialog" onsubmit="return saveAcc(event)">
-    <h3>Nova conta</h3>
+    <h3 id="accDlgTitle">Nova conta</h3>
     <div><label>Nome</label><input id="aName" placeholder="Ex.: Nubank, Carteira" required></div>
     <div class="g2">
       <div><label>Tipo</label><select id="aType"><option value="conta">Conta / dinheiro</option><option value="cartao">Cartão de crédito</option></select></div>
@@ -915,7 +939,12 @@
 
 <dialog id="dlgBackup">
   <form method="dialog" style="padding:20px;display:flex;flex-direction:column;gap:12px">
-    <b style="font-size:.9rem">Contas e cartões <button type="button" class="btn sm" onclick="dlgAcc.showModal()" style="margin-left:8px">+ Nova</button></b>
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:.9rem;flex:1">Aparência</b>
+      <select id="themeSel" onchange="setTheme(this.value)" style="width:auto">
+        <option value="auto">Seguir o aparelho</option><option value="light">Claro</option><option value="dark">Escuro</option>
+      </select></div>
+    <hr style="border:none;border-top:1px solid var(--line)">
+    <b style="font-size:.9rem">Contas e cartões <button type="button" class="btn sm" onclick="openAccDialog()" style="margin-left:8px">+ Nova</button></b>
     <div id="accList"></div>
     <p class="muted" style="font-size:.75rem">Cartão de crédito: as despesas deixam o saldo negativo (fatura). Para pagar a fatura, faça uma transferência da conta para o cartão. Os lançamentos importados do banco caem na conta que você escolher na revisão.</p>
     <hr style="border:none;border-top:1px solid var(--line)">
@@ -1005,6 +1034,7 @@ function migrate(d){
   if(!d.settings.bankAccMap) d.settings.bankAccMap = {};
   // sincronização automática ao abrir o app (h = intervalo mínimo entre buscas, em horas)
   if(!d.settings.autoSync) d.settings.autoSync = {on:true, h:6};
+  if(!d.catRules || typeof d.catRules!=='object') d.catRules = {};
   if(!d.assetsFixed) d.assetsFixed = [];
   if(!d.debts) d.debts = [];
   if(!d.nwHistory) d.nwHistory = {};
@@ -1091,6 +1121,10 @@ function save(){
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 const fmt = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const CAT_ICON = {'Alimentação':'🍽️','Delivery':'🛵','Mercado':'🛒','Transporte':'🚗','Moradia':'🏠',
+  'Contas (luz/água/net)':'💡','Saúde':'💊','Lazer':'🎬','Educação':'📚','Assinaturas':'📺','Roupas':'👕',
+  'Salário':'💼','Freelance':'🧑‍💻','Investimentos':'📈','Presente':'🎁','Transferência':'⇄'};
+const catIcon = c => CAT_ICON[c] || '•';
 const catColor = c => { const all=[...CATS_D,...CATS_R]; const i=all.indexOf(c); return PALETTE[(i>=0?i:c.length)%PALETTE.length]; };
 const accName = id => { const a=db.accounts.find(a=>a.id===id); return a?a.name:'—'; };
 const fmtDate = d => { const [y,m,dd]=d.split('-'); return dd+'/'+m+'/'+y; };
@@ -1260,12 +1294,28 @@ function applyPrivacy(){
   const EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><path d="M1 1l22 22"></path></svg>';
   eyeBtn.innerHTML = on ? EYE_OFF : EYE_ON;
 }
+// tema é preferência do aparelho (não vai pra nuvem): celular escuro e PC claro podem conviver
+function currentTheme(){ try{ return localStorage.getItem('saldoTheme') || 'auto'; }catch(e){ return 'auto'; } }
+function applyTheme(){
+  const t = currentTheme();
+  const dark = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', dark ? '#0E1512' : '#14503B');
+  const sel = document.getElementById('themeSel'); if(sel) sel.value = t;
+}
+function setTheme(t){
+  try{ localStorage.setItem('saldoTheme', t); }catch(e){}
+  applyTheme();
+}
+if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 function togglePrivacy(){
   db.settings.privacy = !db.settings.privacy;
   applyPrivacy();
   persist();
 }
 applyPrivacy();
+applyTheme();
 
 // ===== agente financeiro (100% local, sem chamadas externas) =====
 // segue as regras das skills personal-fpa (métricas, real vs projeção, sem conselho de investimento)
@@ -1975,6 +2025,7 @@ function openTxDialog(editId){
   setTxType(t ? t.type : 'despesa');
   fillAccSelect(txAcc); fillAccSelect(txTo);
   txTitle.textContent = t ? 'Editar lançamento' : 'Novo lançamento';
+  txDelBtn.style.display = t ? '' : 'none';
   txInst.value = '1';
   if(t){
     txAmt.value = t.amount; txDesc.value = t.desc||''; txDate.value = t.date;
@@ -1995,6 +2046,7 @@ function saveTx(e){
     if(t) Object.assign(t, { type:txType, amount, desc:txDesc.value.trim(),
       cat: txType==='transf'?'Transferência':txCat.value,
       acc: txAcc.value, toAcc: txType==='transf'?txTo.value:null, date: txDate.value });
+    if(t) learnCategory(t.desc, t.type, t.cat);
     editingTxId = null;
     dlgTx.close(); save(); return false;
   }
@@ -2013,11 +2065,18 @@ function saveTx(e){
     db.transactions.push({ id:uid(), type:txType, amount, desc:txDesc.value.trim(),
       cat: txType==='transf'?'Transferência':txCat.value,
       acc: txAcc.value, toAcc: txType==='transf'?txTo.value:null, date: txDate.value });
+    learnCategory(txDesc.value.trim(), txType, txCat.value);
   }
   dlgTx.close();
   reconcileRecurring();   // o lançamento novo pode ser o pagamento de uma conta fixa em aberto
   save();
   return false;
+}
+function delTxFromDialog(){
+  const id = editingTxId; if(!id) return;
+  const antes = db.transactions.length;
+  delTx(id);
+  if(db.transactions.length < antes){ editingTxId = null; dlgTx.close(); }   // cancelou a confirmação: fica aberto
 }
 function delTx(id){
   const t = db.transactions.find(x=>x.id===id); if(!t) return;
@@ -2140,10 +2199,17 @@ function pickStream(){
   fillCatSelect(rCat, CATS_D);
   rCat.value = 'Assinaturas';
 }
-function openRecDialog(){
-  rStream.value=''; rName.value=''; rAmt.value=''; rDay.value='';
-  rType.value='despesa'; rSince.value=nowYM(); rSince.max=nowYM();
-  fillCatSelect(rCat, CATS_D); fillAccSelect(rAcc);
+let editingRecId = null;
+function openRecDialog(id){
+  editingRecId = id || null;
+  const r = editingRecId ? db.recurring.find(x=>x.id===editingRecId) : null;
+  recDlgTitle.textContent = r ? 'Editar conta fixa' : 'Nova receita/despesa fixa';
+  rType.value = r ? (r.type||'despesa') : 'despesa';
+  fillCatSelect(rCat, rType.value==='receita'?CATS_R:CATS_D); fillAccSelect(rAcc);
+  rStream.value = r ? (r.stream||'') : '';
+  rName.value = r ? r.name : ''; rAmt.value = r ? r.amount : ''; rDay.value = r ? r.day : '';
+  if(r){ rCat.value = r.cat; if(r.acc) rAcc.value = r.acc; }
+  rSince.max = nowYM(); rSince.value = r ? (r.createdYM||nowYM()) : nowYM();
   dlgRec.showModal();
 }
 
@@ -2152,9 +2218,13 @@ function saveRec(e){
   e.preventDefault();
   // "desde" não pode ser no futuro (senão o backfill nunca chega no mês atual)
   const since = (rSince.value && rSince.value<=nowYM()) ? rSince.value : nowYM();
-  db.recurring.push({ id:uid(), name:rName.value.trim(), amount:parseFloat(rAmt.value),
+  const dados = { name:rName.value.trim(), amount:parseFloat(rAmt.value),
     day:Math.min(31,Math.max(1,parseInt(rDay.value))), cat:rCat.value, acc:rAcc.value,
-    type:rType.value, createdYM:since, stream:rStream.value||null });
+    type:rType.value, createdYM:since, stream:rStream.value||null };
+  const r = editingRecId ? db.recurring.find(x=>x.id===editingRecId) : null;
+  // editar mantém o id: o histórico de "paga/recebida" dos meses anteriores continua valendo
+  if(r) Object.assign(r, dados); else db.recurring.push({ id:uid(), ...dados });
+  editingRecId = null;
   dlgRec.close();
   reconcileRecurring();
   save(); return false;
@@ -2322,9 +2392,23 @@ function recStatus(r, ym){
 function monthsBetweenYM(a, b){ const [ya,ma]=a.split('-').map(Number), [yb,mb]=b.split('-').map(Number); return (yb-ya)*12+(mb-ma); }
 
 // ===== contas =====
+let editingAccId = null;
+function openAccDialog(id){
+  editingAccId = id || null;
+  const a = editingAccId ? db.accounts.find(x=>x.id===editingAccId) : null;
+  accDlgTitle.textContent = a ? 'Editar conta' : 'Nova conta';
+  aName.value = a ? a.name : '';
+  aType.value = a ? a.type : 'conta';
+  aInit.value = a ? (a.initial||0) : 0;
+  dlgAcc.showModal();
+}
 function saveAcc(e){
   e.preventDefault();
-  db.accounts.push({id:uid(), name:aName.value.trim(), type:aType.value, initial:parseFloat(aInit.value)||0});
+  const dados = {name:aName.value.trim(), type:aType.value, initial:parseFloat(aInit.value)||0};
+  const a = editingAccId ? db.accounts.find(x=>x.id===editingAccId) : null;
+  // editar mantém o id: os lançamentos apontam pra ele, então nada se perde ao renomear
+  if(a) Object.assign(a, dados); else db.accounts.push({id:uid(), ...dados});
+  editingAccId = null;
   dlgAcc.close(); save(); return false;
 }
 // exclui a conta mesmo com lançamentos vinculados; se houver, pergunta se apaga
@@ -4105,7 +4189,35 @@ const CATEGORY_KEYWORDS_RECEITA = [
   [/SALARIO|FOLHA (DE )?PAGAMENTO|FOLHA PGTO/i, 'Salário'],
   [/RENDIMENTO|DIVIDENDO|\bJCP\b/i, 'Investimentos'],
 ];
+// ---- categorias aprendidas ----
+// As palavras-chave fixas erram sempre do mesmo jeito. Quando você troca a categoria de um
+// lançamento, o app guarda "descrição parecida com esta → categoria X" e passa a sugerir
+// isso nas próximas importações. A chave ignora números (datas, nº de parcela, ids).
+const MAX_CAT_RULES = 600;
+function catRuleKey(desc, type){
+  const k = (desc||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/\d+/g,' ').replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+  return k.length>=3 ? (type==='receita'?'R|':'D|')+k : null;
+}
+function learnCategory(desc, type, cat){
+  if(type!=='receita' && type!=='despesa') return;
+  const key = catRuleKey(desc, type); if(!key || !cat) return;
+  if(!db.catRules) db.catRules = {};
+  // se a sugestão padrão já acerta, não precisa de regra (e uma regra antiga contrária sai)
+  if(guessCategoryBase(desc, type) === cat){ delete db.catRules[key]; return; }
+  delete db.catRules[key];          // reinsere no fim: as mais recentes sobrevivem ao corte
+  db.catRules[key] = cat;
+  const keys = Object.keys(db.catRules);
+  for(let i=0;i<keys.length-MAX_CAT_RULES;i++) delete db.catRules[keys[i]];
+}
 function guessCategory(desc, type){
+  const key = catRuleKey(desc, type);
+  const aprendida = key && db.catRules && db.catRules[key];
+  const validas = type==='receita' ? CATS_R : CATS_D;
+  if(aprendida && validas.includes(aprendida)) return aprendida;
+  return guessCategoryBase(desc, type);
+}
+function guessCategoryBase(desc, type){
   const list = type==='receita' ? CATEGORY_KEYWORDS_RECEITA : CATEGORY_KEYWORDS;
   const d = (desc||'').toUpperCase();
   for(const [re, cat] of list) if(re.test(d)) return cat;
@@ -4423,7 +4535,9 @@ function commitImport(){
         db.transactions.push({id:uid(), type:'transf', amount:r.amount, desc, cat:'Transferência', acc, toAcc:to, date});
       } else {
         const catSel = document.getElementById('impCat'+i);
-        db.transactions.push({id:uid(), type, amount:r.amount, desc, cat: catSel?catSel.value:'Outros', acc, toAcc:null, date});
+        const cat = catSel?catSel.value:'Outros';
+        db.transactions.push({id:uid(), type, amount:r.amount, desc, cat, acc, toAcc:null, date});
+        learnCategory(desc, type, cat);
       }
       if(r.pluggyId) db.importedBankTxIds.push(r.pluggyId);
       n++;
@@ -4639,17 +4753,22 @@ function renderTx(){
   if([...fAcc.options].some(o=>o.value===prevAcc)) fAcc.value = prevAcc;
 
   const q = (fSearch.value||'').toLowerCase();
-  let list = monthTx(viewYM);
+  // com texto na busca, procura em TODOS os meses — ninguém lembra em que mês foi a compra
+  const buscaGeral = !!q;
+  let list = buscaGeral ? db.transactions.slice() : monthTx(viewYM);
   if(fCat.value) list = list.filter(t=>t.cat===fCat.value);
   if(fAcc.value) list = list.filter(t=>t.acc===fAcc.value || t.toAcc===fAcc.value);
   if(q) list = list.filter(t=>(t.desc+' '+t.cat).toLowerCase().includes(q));
   list.sort((a,b)=>b.date.localeCompare(a.date));
+  const totalAchado = list.length;
+  if(buscaGeral) list = list.slice(0, 200);
 
   // agrupado por dia, no estilo do mockup ("HOJE · 21 JUL" / "ONTEM · 20 JUL")
   const hoje = todayISO(), ontem = isoAdd(hoje, -1); // isoAdd usa meio-dia: não escorrega de fuso
   const dayLabel = iso => {
     const d = new Date(iso+'T12:00:00');
-    const dm = d.getDate()+' '+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+    let dm = d.getDate()+' '+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+    if(buscaGeral && iso.slice(0,4)!==hoje.slice(0,4)) dm += ' '+iso.slice(0,4);
     if(iso===hoje) return 'Hoje · '+dm;
     if(iso===ontem) return 'Ontem · '+dm;
     return d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+' · '+dm;
@@ -4659,20 +4778,23 @@ function renderTx(){
     if(!groups.length || groups[groups.length-1].date!==t.date) groups.push({date:t.date, items:[]});
     groups[groups.length-1].items.push(t);
   }
-  txList.innerHTML = groups.length ? groups.map(g=>
+  const avisoBusca = buscaGeral
+    ? `<div class="muted" style="font-size:.8rem;margin:0 2px 10px">${totalAchado} resultado${totalAchado===1?'':'s'} em todos os meses${totalAchado>200?' — mostrando os 200 mais recentes':''}</div>` : '';
+  txList.innerHTML = avisoBusca + (groups.length ? groups.map(g=>
     `<div class="dayhead">${dayLabel(g.date)}</div>
      <div class="daygroup">` + g.items.map(t=>{
       const sign = t.type==='receita'?'+':t.type==='despesa'?'−':'';
       const cls = t.type==='receita'?'pos':t.type==='despesa'?'neg':'muted';
       const accTxt = t.type==='transf' ? accName(t.acc)+' → '+accName(t.toAcc) : accName(t.acc);
-      return `<div class="row">${t.stream?streamIcon(t.stream):`<div class="txic" style="background:${t.type==='transf'?'var(--blue)':catColor(t.cat)}"></div>`}
+      // a linha inteira abre a edição; excluir fica lá dentro. Os dois botõezinhos lado a
+      // lado em cada linha eram alvo pequeno demais no celular — fácil apagar sem querer.
+      const cor = t.type==='transf' ? '#4A73C4' : catColor(t.cat);
+      return `<div class="row tap" role="button" tabindex="0" onclick="openTxDialog('${t.id}')" onkeydown="if(event.key==='Enter')openTxDialog('${t.id}')">${t.stream?streamIcon(t.stream):`<div class="txic" style="background:${cor}26">${catIcon(t.type==='transf'?'Transferência':t.cat)}</div>`}
         <div class="grow"><div class="t1">${esc(t.desc)||esc(t.cat)}</div>
         <div class="t2">${t.type==='transf'?'Transferência':esc(t.cat)} · ${esc(accTxt)}</div></div>
-        <span class="amt ${cls}">${sign} ${fmt(t.amount)}</span>
-        <button class="btn danger" style="color:var(--muted)" onclick="openTxDialog('${t.id}')" title="Editar">✎</button>
-        <button class="btn danger" onclick="delTx('${t.id}')" title="Excluir">✕</button></div>`;
+        <span class="amt ${cls}">${sign} ${fmt(t.amount)}</span></div>`;
     }).join('') + '</div>'
-  ).join('') : '<div class="empty">Nenhum lançamento neste mês.</div>';
+  ).join('') : `<div class="empty">${buscaGeral?'Nada encontrado para essa busca.':'Nenhum lançamento neste mês.'}</div>`);
 }
 
 // linhas compactas do dashboard (nome + % à direita + barra), no estilo do mockup
@@ -4725,7 +4847,7 @@ function renderRec(){
   const pend = pendingFixed(viewYM);
   // tabela no estilo do mockup: CONTA | VENCIMENTO | VALOR | STATUS (+ ações nossas)
   recList.innerHTML = list.length
-    ? `<div class="thead"><span style="flex:1">Conta</span><span style="width:100px">Vencimento</span><span style="width:130px;text-align:right">Valor</span><span style="width:100px;text-align:center">Status</span><span style="width:130px"></span></div>`
+    ? `<div class="thead"><span style="flex:1">Conta</span><span style="width:100px">Vencimento</span><span style="width:130px;text-align:right">Valor</span><span style="width:100px;text-align:center">Status</span><span style="width:165px"></span></div>`
     + list.map(r=>{
       const s = recStatus(r, viewYM);
       const paid = isPaid(r.id, viewYM);
@@ -4740,9 +4862,9 @@ function renderRec(){
         <span style="width:100px;font-size:.85rem;color:var(--muted)">dia ${String(r.day).padStart(2,'0')}</span>
         <span class="amt ${rec?'pos':''}" style="width:130px;text-align:right">${rec?'+ ':''}${fmt(r.amount)}</span>
         <span style="width:100px;text-align:center"><span class="pill ${s.cls}">${s.txt}</span></span>
-        <span style="width:130px;display:flex;gap:4px;justify-content:flex-end">${paid
+        <span style="width:165px;display:flex;gap:4px;justify-content:flex-end">${paid
           ? `<button class="btn sm" onclick="unmatchRec('${r.id}','${viewYM}')" title="Marcar como não ${rec?'recebida':'paga'} de novo">Desfazer</button>`
-          : `<button class="btn sm" onclick="payRec('${r.id}')">${rec?'Recebi':'Paguei'}</button>`}<button class="btn danger" onclick="delRec('${r.id}')" title="Excluir">✕</button></span>
+          : `<button class="btn sm" onclick="payRec('${r.id}')">${rec?'Recebi':'Paguei'}</button>`}<button class="btn sm ghost" onclick="openRecDialog('${r.id}')" title="Editar" aria-label="Editar conta fixa">✎</button><button class="btn danger" onclick="delRec('${r.id}')" title="Excluir" aria-label="Excluir conta fixa">✕</button></span>
       </div>`;
     }).join('')
     + `<div class="trow"><div style="flex:1"><b>Receitas fixas</b></div><span class="amt pos">+ ${fmt(totR)}</span></div>`
@@ -4763,7 +4885,8 @@ function renderAccs(){
     return `<div class="row"><span style="color:var(--muted)">${a.type==='cartao'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 21h18M4 18h16M6 18V9M10 18V9M14 18V9M18 18V9M12 2l9 7H3l9-7z"></path></svg>'}</span>
       <div class="grow"><div class="t1">${esc(a.name)}</div><div class="t2">${a.type==='cartao'?'Cartão de crédito':'Conta'}</div></div>
       <span class="amt ${b<0?'neg':''}">${fmt(b)}</span>
-      <button class="btn danger" onclick="delAcc('${a.id}')" title="Excluir">✕</button></div>`;
+      <button type="button" class="btn sm ghost" onclick="openAccDialog('${a.id}')" title="Editar" aria-label="Editar conta">✎</button>
+      <button type="button" class="btn danger" onclick="delAcc('${a.id}')" title="Excluir" aria-label="Excluir conta">✕</button></div>`;
   }).join('');
 }
 
