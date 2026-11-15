@@ -23,32 +23,32 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#F3F6F4; --card:#FFFFFF; --card2:#EFF4F1; --text:#1B2822; --muted:#6B7A72; --dim:#9AA7A0;
-    --line:#EAF0ED;
-    --green:#1C8F5A; --red:#C15442; --blue:#4A73C4; --amber:#E4A33A;
-    --green-bg:#E3F3EA; --red-bg:#FBEAE6; --amber-bg:#FBF0E3;
-    --shadow:0 1px 3px rgba(16,40,30,.08);
-    --head:#12503B; --navbg:rgba(255,255,255,.95);
+    --bg:#F6F5F1; --card:#FFFFFF; --card2:#F0EFEA; --text:#1C1B18; --muted:#6A6862; --dim:#9B9890;
+    --line:#E3E1DA;
+    --green:#1F7A4D; --red:#B5432E; --blue:#3B62A8; --amber:#A8700F;
+    --green-bg:#E6F1EA; --red-bg:#F7E7E3; --amber-bg:#F6EBD6;
+    --shadow:none;
+    --head:#1C1B18; --navbg:rgba(246,245,241,.96); --hero:#173D2F;
   }
   /* tema escuro: só troca as variáveis. data-theme é resolvido por um script no <head>
      (automático segue o sistema), então não pisca claro antes de escurecer. */
   :root[data-theme="dark"]{
-    --bg:#0E1512; --card:#172019; --card2:#1F2B24; --text:#E4ECE7; --muted:#9AAAA1; --dim:#6E7E76;
-    --line:#26342C;
-    --green:#3BB57A; --red:#E07A6A; --blue:#7FA2E8; --amber:#E8B45C;
-    --green-bg:#16352A; --red-bg:#3B201C; --amber-bg:#3A2D15;
-    --shadow:0 1px 3px rgba(0,0,0,.45);
-    --head:#CDEBDA; --navbg:rgba(23,32,25,.95);
+    --bg:#111210; --card:#191A17; --card2:#232420; --text:#ECEAE4; --muted:#A19E96; --dim:#6F6D66;
+    --line:#2C2D29;
+    --green:#4CB782; --red:#E0806F; --blue:#86A5E0; --amber:#D9A441;
+    --green-bg:#1B2E24; --red-bg:#36211D; --amber-bg:#33290F;
+    --shadow:none;
+    --head:#ECEAE4; --navbg:rgba(17,18,16,.96); --hero:#1C4435;
     color-scheme:dark;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   /* sem padding-bottom aqui: sobrava do design antigo e virava faixa vazia no fim da
      página (a folga da barra inferior no celular vem do padding do .contentcol main) */
-  body{font-family:'Plus Jakarta Sans',-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-  h1,h2,h3,.brand-name{font-family:'Plus Jakarta Sans',sans-serif}
+  body{font-family:'IBM Plex Sans',-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.brand-name{font-family:'IBM Plex Sans',sans-serif}
   .val,.amt{font-family:'IBM Plex Mono',monospace}
   header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   header h1{font-size:1.1rem;flex:1}
@@ -75,7 +75,7 @@
   .bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:6px}
   .bar i{display:block;height:100%;border-radius:4px}
   .btn{border:none;border-radius:11px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:.9rem;background:var(--green);color:#fff}
-  .btn:hover{background:#177A4C}
+  .btn:hover{filter:brightness(.92)}
   .btn.sm{padding:7px 11px;font-size:.8rem;box-shadow:none}
   .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
   .btn.ghost:hover{background:var(--card2)}
@@ -90,7 +90,7 @@
   dialog form{padding:20px;display:flex;flex-direction:column;gap:12px}
   dialog h3{font-size:1.05rem;font-weight:700}
   label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px}
-  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font-size:.95rem;font-family:'Plus Jakarta Sans',sans-serif}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font-size:.95rem;font-family:'IBM Plex Sans',sans-serif}
   input:focus,select:focus{outline:none;border-color:var(--green)}
   .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
   .seg button{flex:1;border:none;background:none;padding:9px 4px;cursor:pointer;color:var(--muted);font-size:.85rem}
@@ -108,8 +108,10 @@
   .filters>div input,.filters>div select{width:100%;min-width:0;flex:none}
   .chk{display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer}
   label.chk input{width:18px;height:18px;min-width:0;flex:none;padding:0;accent-color:var(--green)}
-  .banner{padding:10px 14px;background:var(--amber-bg);border:1px solid var(--amber);color:#7A5300;border-radius:12px;font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-  .banner.danger{background:var(--red-bg);border-color:var(--red);color:#8A2F1E}
+  .banner{padding:10px 14px;background:var(--amber-bg);border:1px solid var(--amber);color:var(--text);border-radius:8px;font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .banner.danger{background:var(--red-bg);border-color:var(--red);color:var(--text)}
+  .banner b{color:var(--amber)} .banner.danger b{color:var(--red)}
+  .banner .btn{background:var(--card);color:var(--text);border:1px solid var(--line);padding:6px 12px;font-size:.8rem}
   .banner code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:.8em;word-break:break-all}
   .chartwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
   .legend{flex:1;min-width:180px}
@@ -159,7 +161,7 @@
   .monthnav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
   .monthnav .iconbtn{border:none;background:transparent}
   .btn.newtx{background:var(--green);color:#fff;font-weight:700;border-radius:12px}
-  .btn.newtx:hover{background:#177A4C}
+  .btn.newtx:hover{filter:brightness(.92)}
   .panel{border-radius:22px;padding:24px}
   .panel h2{font-size:16px;font-weight:700}
   .card{border-radius:20px;padding:20px 22px}
@@ -234,7 +236,7 @@
   .bars6 .bcol{display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:flex-end;height:100%}
   .blabel{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
   .upc{display:grid;grid-template-columns:52px 1fr auto auto;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--card2);margin-bottom:8px}
-  .upc:hover{background:#E7F0EA}
+  .upc:hover{background:var(--line)}
   .daybox{width:52px;height:52px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
   .daybox b{font-size:17px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .daybox span{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.8px}
@@ -245,6 +247,80 @@
   a{color:var(--green)}
   a:hover{color:var(--head)}
   .privacy .val,.privacy .amt,.privacy .blabel{filter:blur(7px)}
+
+  /* ===== redesign 4: "extrato" — papel e tinta, um verde só, sem degradê nem vidro =====
+     O visual anterior tinha os tiques de template: lateral em degradê verde, cartão de vidro,
+     cantos de 22px em tudo, pílulas e sombra colorida. Aqui a hierarquia vem de tipografia,
+     espaço e fio de 1px; a cor fica reservada pro que é dado (positivo, negativo, destaque). */
+  body{font-size:15px;letter-spacing:-.003em}
+  .val,.amt,.blabel,.daybox b{font-variant-numeric:tabular-nums}
+  /* lateral: mesma superfície da página, separada por um fio */
+  .sidebar{width:224px;background:var(--bg);border-right:1px solid var(--line);padding:22px 12px 16px;gap:18px}
+  .brand{padding:0 10px;gap:9px}
+  .brand-logo{width:22px;height:22px;border-radius:6px;background:var(--hero)}
+  .brand-logo i{width:9px;height:9px;border-radius:50%;background:var(--bg)}
+  .brand-logo i::after{display:none}
+  .brand-name{color:var(--text);font-weight:600;font-size:16px;letter-spacing:-.02em}
+  .brand-sub{display:none}
+  .nav-sec{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--dim);padding:16px 10px 6px}
+  .nav-item{color:var(--muted);font-weight:500;font-size:14px;padding:7px 10px;border-radius:6px;gap:10px}
+  .nav-item svg{stroke-width:1.7;opacity:.85}
+  .nav-item:hover{background:var(--card2);color:var(--text)}
+  .nav-item.on{background:var(--card2);color:var(--text);font-weight:600}
+  .nav-item.on svg{color:var(--green);opacity:1}
+  .tip{background:none;border:none;border-top:1px solid var(--line);border-radius:0;padding:14px 10px 0}
+  .tip-t{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .tip-b{color:var(--muted);font-size:12.5px;line-height:1.45}
+  a.tip-b.newslink{border-top:none;padding:0;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  a.tip-b.newslink:hover{color:var(--text)}
+  /* topo */
+  .topbar{background:var(--bg);padding:14px 40px}
+  .topbrand{font-weight:600;letter-spacing:-.02em}
+  .searchbox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .monthnav{border-radius:8px;padding:3px}
+  .monthnav b{font-weight:600}
+  .iconbtn,.menu-btn{border-radius:8px}
+  .pageheading{margin:26px 0 20px}
+  .pageheading h1{font-size:24px;font-weight:600;letter-spacing:-.025em}
+  .pagedate{font-size:13.5px}
+  /* superfícies */
+  .card{border-radius:10px;padding:16px 18px}
+  .card .lbl{font-size:12.5px;color:var(--muted)}
+  .card .val{font-size:1.45rem;font-weight:500;letter-spacing:-.03em}
+  .card.hero{background:var(--hero)}
+  .card.hero::after{display:none}
+  .card.hero .lbl{color:rgba(255,255,255,.7)}
+  .card.hero .sub{color:rgba(255,255,255,.62)}
+  .panel{border-radius:12px;padding:20px 22px}
+  .panel h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .panel.mini{padding:16px 18px}
+  .nwhero{background:var(--hero);border-radius:12px;padding:22px 24px}
+  .nwhero .lbl,.nwhero .sub,.nwhero-right{color:rgba(255,255,255,.7)}
+  .nwhero .val{font-weight:500}
+  .daygroup{border-radius:10px}
+  .dayhead,.thead{font-weight:500;letter-spacing:.05em;font-size:11px}
+  .txic{width:32px;height:32px;border-radius:8px}
+  .row .t1,.trow .t1{font-weight:500}
+  .upc{border-radius:8px} .daybox{border-radius:8px}
+  .coach-ava{background:var(--hero);color:#fff;border-radius:8px}
+  .chatmsg{border-radius:10px}
+  .coach-input{border-radius:8px}
+  .menu-list{border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  /* controles */
+  .btn{border-radius:8px;font-weight:600;padding:9px 14px}
+  .btn.newtx{border-radius:8px;font-weight:600}
+  .btn.sm{padding:6px 10px}
+  .pill{border-radius:5px;font-weight:600;font-size:.7rem;padding:3px 7px}
+  input,select{border-radius:8px}
+  .seg{border-radius:8px}
+  .seg button.on{font-weight:600}
+  dialog{border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+  dialog h3{font-weight:600}
+  dialog::backdrop{background:rgba(20,20,18,.5)}
+  .bar,.bar i{border-radius:2px}
+  .minibar,.minibar i{border-radius:2px}
+  .fab{border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .banner{border-radius:8px}
 
   /* navegação mobile: alternador Geral/Patrimônio + barra inferior de ícones */
   .cat-switch,.bottom-nav{display:none}
@@ -293,6 +369,14 @@
     .bottom-nav button.on{color:var(--green)}
     .bottom-nav span{font-size:11px;font-weight:700}
     .fab{bottom:96px}
+    /* alternador vira abas sublinhadas (a pílula flutuante era mais um tique de template) */
+    .cat-switch{background:none;border-radius:0;padding:0;margin:0 16px;gap:20px;border-bottom:1px solid var(--line)}
+    .cat-switch button{flex:none;padding:12px 0 10px;border-radius:0;font-weight:500;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+    .cat-switch button.on{background:none;box-shadow:none;color:var(--text);font-weight:600;border-bottom-color:var(--text)}
+    .bottom-nav span{font-size:10.5px;font-weight:500}
+    .bottom-nav button.on span{font-weight:600}
+    .bottom-nav svg{stroke-width:1.7}
+    .pageheading h1{font-size:21px}
   }
 </style>
 </head>
@@ -360,7 +444,7 @@
 
 <main>
   <div class="pageheading">
-    <h1 id="pageTitle">Olá!</h1>
+    <h1 id="pageTitle">Visão geral</h1>
     <div class="pagedate" id="pageDate"></div>
   </div>
   <div id="banner" class="banner" style="display:none"></div>
@@ -1003,7 +1087,7 @@
 // ===== dados =====
 const CATS_D = ['Alimentação','Delivery','Mercado','Transporte','Moradia','Contas (luz/água/net)','Saúde','Lazer','Educação','Assinaturas','Roupas','Outros'];
 const CATS_R = ['Salário','Freelance','Investimentos','Presente','Outros'];
-const PALETTE = ['#2A3EFF','#1E9E6B','#F2A429','#FF5B39','#7C6FEF','#0EA5C7','#E85D9E','#7BB83A','#E2751F','#8A8A78','#B25AC7'];
+const PALETTE = ['#2F7A58','#B8683A','#4468A8','#A94A38','#7A6CA6','#3F8A92','#A8557C','#7F8C3C','#B98A2E','#85827A','#8A5E9C'];
 const KEY = 'gastosApp';
 
 function seed(){
@@ -1035,6 +1119,13 @@ function migrate(d){
   // sincronização automática ao abrir o app (h = intervalo mínimo entre buscas, em horas)
   if(!d.settings.autoSync) d.settings.autoSync = {on:true, h:6};
   if(!d.catRules || typeof d.catRules!=='object') d.catRules = {};
+  // uma vez só: a reserva passa a ler o total da aba Investimentos (dá pra trocar depois em Planejar)
+  if(!d.settings.ef) d.settings.ef = {profile:'clt', months:6, linkId:'', manualValue:0};
+  if(!d.settings.ef.fromInv){
+    d.settings.ef.fromInv = true;
+    const l = d.settings.ef.linkId||'';
+    if((d.investments||[]).length && !l.startsWith('acc:')) d.settings.ef.linkId = 'inv:*';
+  }
   if(!d.assetsFixed) d.assetsFixed = [];
   if(!d.debts) d.debts = [];
   if(!d.nwHistory) d.nwHistory = {};
@@ -1121,10 +1212,26 @@ function save(){
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 const fmt = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const CAT_ICON = {'Alimentação':'🍽️','Delivery':'🛵','Mercado':'🛒','Transporte':'🚗','Moradia':'🏠',
-  'Contas (luz/água/net)':'💡','Saúde':'💊','Lazer':'🎬','Educação':'📚','Assinaturas':'📺','Roupas':'👕',
-  'Salário':'💼','Freelance':'🧑‍💻','Investimentos':'📈','Presente':'🎁','Transferência':'⇄'};
-const catIcon = c => CAT_ICON[c] || '•';
+const CAT_ICON = {
+  'Alimentação':'M5 3v6a2 2 0 0 0 4 0V3M7 3v18M18 3c-2 2-3 4.5-3 8h3zm0 8v10',
+  'Delivery':'M6 8h12l1 13H5zM9 8a3 3 0 0 1 6 0',
+  'Mercado':'M3 4h2l2.5 11h10L20 7H6M9.5 19.5h.01M16.5 19.5h.01',
+  'Transporte':'M5 17v-5l2-5h10l2 5v5M3 17h18M5 12h14M7 17v2M17 17v2',
+  'Moradia':'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9.5 21v-7h5v7',
+  'Contas (luz/água/net)':'M13 2 4 14h7l-1 8 9-12h-7z',
+  'Saúde':'M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z',
+  'Lazer':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z',
+  'Educação':'M3 5h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v13h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3zM12 8v12',
+  'Assinaturas':'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',
+  'Roupas':'M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
+  'Salário':'M3 8h18v12H3zM9 8V5h6v3M3 13h18',
+  'Freelance':'M5 5h14v10H5zM2 19h20',
+  'Investimentos':'M3 17l6-6 4 4 8-8M15 7h6v6',
+  'Presente':'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C10 5 6 6 7 9M12 9c2-4 6-3 5 0',
+  'Transferência':'M7 4 3 8l4 4M3 8h18M17 12l4 4-4 4M21 16H3',
+};
+const CAT_ICON_FALLBACK = 'M6 12h.01M12 12h.01M18 12h.01';
+const catIcon = c => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${CAT_ICON[c]?1.8:3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CAT_ICON[c]||CAT_ICON_FALLBACK}"></path></svg>`;
 const catColor = c => { const all=[...CATS_D,...CATS_R]; const i=all.indexOf(c); return PALETTE[(i>=0?i:c.length)%PALETTE.length]; };
 const accName = id => { const a=db.accounts.find(a=>a.id===id); return a?a.name:'—'; };
 const fmtDate = d => { const [y,m,dd]=d.split('-'); return dd+'/'+m+'/'+y; };
@@ -1243,7 +1350,7 @@ function dashGreeting(){
     : `Atenção — você passou ${fmt(-diff)} do orçamento de ${mes.toLowerCase()}.`;
 }
 function updateHeading(tab){
-  if(tab==='dash'){ pageTitle.textContent = 'Olá!'; pageDate.textContent = dashGreeting(); }
+  if(tab==='dash'){ pageTitle.textContent = 'Visão geral'; pageDate.textContent = dashGreeting(); }
   else { pageTitle.textContent = PAGE_TITLES[tab]||'Saldo'; pageDate.textContent = DATE_STR; }
 }
 function goTab(tab){
@@ -1301,7 +1408,7 @@ function applyTheme(){
   const dark = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   const m = document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content', dark ? '#0E1512' : '#14503B');
+  if(m) m.setAttribute('content', dark ? '#111210' : '#F6F5F1');
   const sel = document.getElementById('themeSel'); if(sel) sel.value = t;
 }
 function setTheme(t){
@@ -2991,7 +3098,7 @@ function renderInv(){
     iStatus.textContent = 'Última atualização: '+new Date(db.settings.lastQuoteUpdate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
   // donut de alocação por tipo (estilo do mockup)
-  const KIND_META = {rf:['Renda fixa','#1C6B52'], b3:['Ações/FIIs/ETFs','#4A73C4'], cripto:['Cripto','#8A6BC4'], manual:['Fundos/outros','#E4A33A']};
+  const KIND_META = {rf:['Renda fixa','#2F7A58'], b3:['Ações/FIIs/ETFs','#4468A8'], cripto:['Cripto','#7A6CA6'], manual:['Fundos/outros','#B98A2E']};
   const byKind = {};
   for(const i of list) byKind[i.kind] = (byKind[i.kind]||0) + invCur(i);
   const kinds = Object.entries(byKind).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
@@ -3263,6 +3370,9 @@ function costOfLiving(){
 }
 function efCurrent(){
   const l = db.settings.ef.linkId||'';
+  // mesmos números da aba Investimentos: invCur() é o valor atual que aparece lá
+  if(l==='inv:*') return db.investments.reduce((s,i)=>s+(invCur(i)||0),0);
+  if(l==='rf:*') return db.investments.filter(i=>i.kind==='rf').reduce((s,i)=>s+(invCur(i)||0),0);
   if(l.startsWith('inv:')){ const i=db.investments.find(x=>x.id===l.slice(4)); return i?invCur(i):0; }
   if(l.startsWith('acc:')){ const a=db.accounts.find(x=>x.id===l.slice(4)); return a?Math.max(0,accBalance(a)):0; }
   return db.settings.ef.manualValue||0;
@@ -3287,6 +3397,7 @@ function renderPlan(){
   efMonths.value = cfg.months;
   const prev = cfg.linkId||'';
   efLink.innerHTML = '<option value="">Informar valor manualmente</option>'
+    + '<optgroup label="Direto da aba Investimentos"><option value="inv:*">Carteira inteira (total investido hoje)</option><option value="rf:*">Só a renda fixa</option></optgroup>'
     + '<optgroup label="Guardado numa conta">'+db.accounts.map(a=>`<option value="acc:${a.id}">${esc(a.name)}</option>`).join('')+'</optgroup>'
     + '<optgroup label="Guardado num investimento">'+db.investments.map(i=>`<option value="inv:${i.id}">${esc(invName(i))}</option>`).join('')+'</optgroup>';
   if([...efLink.options].some(o=>o.value===prev)) efLink.value = prev;
@@ -3302,7 +3413,7 @@ function renderPlan(){
     <div class="cards" style="margin-top:10px">
       <div class="card"><div class="lbl">Custo de vida médio</div><div class="val">${fmt(custo)}</div></div>
       <div class="card"><div class="lbl">Reserva ideal (${cfg.months} meses)</div><div class="val">${fmt(alvo)}</div></div>
-      <div class="card"><div class="lbl">Guardado</div><div class="val">${fmt(atual)}</div></div>
+      <div class="card"><div class="lbl">Guardado</div><div class="val">${fmt(atual)}</div><div class="sub">${esc(efLink.options[efLink.selectedIndex] ? efLink.options[efLink.selectedIndex].text : '')}</div></div>
     </div>
     <div class="bar" style="height:12px"><i style="width:${pct}%;background:${color}"></i></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
@@ -4630,14 +4741,16 @@ function renderDash(){
   const w=640, h=130, pad=14;
   const p = forecastPath(fc.pts, w, h, pad);
   const lastLabel = monthName(fc.labels[fc.labels.length-1]).split(' ')[0];
+  // a linha conta a mesma história do número: verde se o saldo sobe, vermelho se cai
+  const fcCor = fc.pts[fc.pts.length-1] >= fc.pts[0] ? 'var(--green)' : 'var(--red)';
   dForecastChart.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:120px;display:block">
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:120px;display:block">
       <defs><linearGradient id="fcGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="var(--green)" stop-opacity=".28"></stop>
-        <stop offset="1" stop-color="var(--green)" stop-opacity="0"></stop>
+        <stop offset="0" stop-color="${fcCor}" stop-opacity=".16"></stop>
+        <stop offset="1" stop-color="${fcCor}" stop-opacity="0"></stop>
       </linearGradient></defs>
       <path d="${p.area}" fill="url(#fcGrad)"></path>
-      <path d="${p.line}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="${p.line}" fill="none" stroke="${fcCor}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></path>
     </svg>
     <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:.68rem;color:var(--dim);font-family:'IBM Plex Mono',monospace">
       ${fc.labels.map(ym=>`<span>${monthName(ym).split(' ')[0].slice(0,3)}</span>`).join('')}
@@ -4788,8 +4901,8 @@ function renderTx(){
       const accTxt = t.type==='transf' ? accName(t.acc)+' → '+accName(t.toAcc) : accName(t.acc);
       // a linha inteira abre a edição; excluir fica lá dentro. Os dois botõezinhos lado a
       // lado em cada linha eram alvo pequeno demais no celular — fácil apagar sem querer.
-      const cor = t.type==='transf' ? '#4A73C4' : catColor(t.cat);
-      return `<div class="row tap" role="button" tabindex="0" onclick="openTxDialog('${t.id}')" onkeydown="if(event.key==='Enter')openTxDialog('${t.id}')">${t.stream?streamIcon(t.stream):`<div class="txic" style="background:${cor}26">${catIcon(t.type==='transf'?'Transferência':t.cat)}</div>`}
+      const cor = t.type==='transf' ? '#4468A8' : catColor(t.cat);
+      return `<div class="row tap" role="button" tabindex="0" onclick="openTxDialog('${t.id}')" onkeydown="if(event.key==='Enter')openTxDialog('${t.id}')">${t.stream?streamIcon(t.stream):`<div class="txic" style="background:${cor}1F;color:${cor}">${catIcon(t.type==='transf'?'Transferência':t.cat)}</div>`}
         <div class="grow"><div class="t1">${esc(t.desc)||esc(t.cat)}</div>
         <div class="t2">${t.type==='transf'?'Transferência':esc(t.cat)} · ${esc(accTxt)}</div></div>
         <span class="amt ${cls}">${sign} ${fmt(t.amount)}</span></div>`;
@@ -4899,8 +5012,24 @@ function reportUnexpected(msg){
     + ' <button class="btn" onclick="location.reload()">Recarregar</button>'
     + '<button class="btn" onclick="hideBanner()">Dispensar</button>', true);
 }
-window.addEventListener('error', e => reportUnexpected(e.message));
-window.addEventListener('unhandledrejection', e => reportUnexpected(e.reason && e.reason.message || e.reason));
+// Só avisa de erro que nasceu no código do app. Extensões do navegador e scripts injetados
+// também disparam esses eventos na página, e o aviso vermelho aparecia por falhas que não são
+// nossas (ex.: "reading 'M_ID'", texto que nem existe neste arquivo).
+function erroEhNosso(arquivo, stack){
+  if(arquivo) return arquivo.startsWith(location.origin);
+  if(stack) return stack.includes(location.origin);
+  return false;
+}
+window.addEventListener('error', e => {
+  if(!erroEhNosso(e.filename, e.error && e.error.stack)) return;
+  reportUnexpected(e.message);
+});
+window.addEventListener('unhandledrejection', e => {
+  const r = e.reason;
+  // rejeição sem stack é string/objeto lançado pelo próprio app; com stack, tem que ser nosso
+  if(r && r.stack && !erroEhNosso('', r.stack)) return;
+  reportUnexpected(r && r.message || r);
+});
 
 txInst.innerHTML = Array.from({length:24},(_,i)=>`<option value="${i+1}">${i+1}x${i?'':' (à vista)'}</option>`).join('');
 reconcileRecurring();
