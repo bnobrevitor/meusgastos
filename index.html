@@ -829,12 +829,15 @@
       <div style="margin-bottom:12px"><label>Ticker</label><input id="iTicker" placeholder="Ex.: PETR4, MXRF11, IVVB11" style="text-transform:uppercase" onchange="quoteB3Form()"></div>
       <div class="g2">
         <div><label>Quantidade</label><input id="iQty" type="number" step="any" min="0" inputmode="decimal" oninput="updB3Total()"></div>
-        <div><label>Valor total pago (R$)</label><input id="iAvg" type="number" step="any" min="0" inputmode="decimal" oninput="updB3Total()"></div>
+        <div><label>Quanto você pagou no total (R$)</label><input id="iAvg" type="number" step="any" min="0" inputmode="decimal" oninput="custoDigitado(this, iB3Info, formPxB3, iQty)"></div>
       </div>
       <div class="muted" id="iB3Info" style="font-size:.78rem;margin-top:6px"></div>
     </div>
     <div id="iFrf" style="display:none">
-      <div style="margin-bottom:12px"><label>Nome</label><input id="iRfName" placeholder="Ex.: CDB Banco X 110% CDI"></div>
+      <div class="g2" style="margin-bottom:12px">
+        <div><label>Nome</label><input id="iRfName" placeholder="Ex.: CDB 110% CDI"></div>
+        <div><label>Banco / corretora</label><input id="iRfInst" placeholder="Ex.: Itaú (opcional)"></div>
+      </div>
       <div class="g2" style="margin-bottom:12px">
         <div><label>Valor aplicado (R$)</label><input id="iPrincipal" type="number" step="any" min="0" inputmode="decimal"></div>
         <div><label>Data da aplicação</label><input id="iStart" type="date"></div>
@@ -855,7 +858,7 @@
       <div style="margin-bottom:12px"><label>Moeda</label><input id="iCoin" placeholder="Ex.: BTC, ETH, SOL" onchange="quoteCriptoForm()"></div>
       <div class="g2">
         <div><label>Quantidade</label><input id="iCQty" type="number" step="any" min="0" inputmode="decimal" oninput="updCriptoTotal()"></div>
-        <div><label>Valor total pago (R$)</label><input id="iCAvg" type="number" step="any" min="0" inputmode="decimal" oninput="updCriptoTotal()"></div>
+        <div><label>Quanto você pagou no total (R$)</label><input id="iCAvg" type="number" step="any" min="0" inputmode="decimal" oninput="custoDigitado(this, iCInfo, formPxCripto, iCQty)"></div>
       </div>
       <div class="muted" id="iCInfo" style="font-size:.78rem;margin-top:6px"></div>
     </div>
@@ -2558,9 +2561,10 @@ let editingInvId = null;
 function openInvDialog(editId){
   editingInvId = editId || null;
   const inv = editingInvId ? db.investments.find(i=>i.id===editingInvId) : null;
-  ['iTicker','iQty','iAvg','iRfName','iPrincipal','iRate','iCoin','iCQty','iCAvg','iMName','iMInvested','iMValue'].forEach(id=>document.getElementById(id).value='');
+  ['iTicker','iQty','iAvg','iRfName','iRfInst','iPrincipal','iRate','iCoin','iCQty','iCAvg','iMName','iMInvested','iMValue'].forEach(id=>document.getElementById(id).value='');
   iStart.value = todayISO(); iIdx.value='cdi';
   formPxCripto = null; formPxB3 = null;
+  iAvg.dataset.auto = ''; iCAvg.dataset.auto = '';   // valor vindo de um ativo salvo é custo real
   iCInfo.textContent=''; iB3Info.textContent='';
 
   invDlgTitle.textContent = inv ? 'Editar ativo' : 'Novo ativo';
@@ -2575,7 +2579,7 @@ function openInvDialog(editId){
       iTicker.value = inv.ticker; iQty.value = inv.qty; iAvg.value = Math.round(inv.qty*inv.avgPrice*100)/100;
       formPxB3 = inv.lastPrice||null;
     } else if(inv.kind==='rf'){
-      iRfName.value = inv.name; iPrincipal.value = inv.principal; iStart.value = inv.startDate;
+      iRfName.value = inv.name; iRfInst.value = inv.inst||''; iPrincipal.value = inv.principal; iStart.value = inv.startDate;
       iIdx.value = inv.indexer; iRate.value = inv.rate;
     } else if(inv.kind==='cripto'){
       iCoin.value = inv.symbol; iCQty.value = inv.qty; iCAvg.value = Math.round(inv.qty*inv.avgPrice*100)/100;
@@ -2607,11 +2611,30 @@ async function quoteCriptoForm(){
     } else iCInfo.textContent = '"'+sym+'" não encontrada na CoinGecko.';
   }catch(e){ iCInfo.textContent = 'Sem conexão para buscar a cotação — preencha o valor manualmente.'; }
 }
-function updCriptoTotal(){
-  const qty = parseFloat(iCQty.value)||0;
-  if(formPxCripto && qty>0) iCAvg.value = Math.round(qty*formPxCripto*100)/100;
-  iCInfo.textContent = '';
+// O valor pago é o SEU custo, não o preço de agora. A cotação só pré-preenche a caixa enquanto
+// ela está vazia ou ainda com o valor que o próprio app pôs (dataset.auto); depois que você
+// digita, o app nunca mais mexe nela e a cotação vira só uma informação embaixo.
+function custoHint(info, px, qtyEl, totEl){
+  const qty = parseFloat(qtyEl.value)||0, pago = parseFloat(totEl.value)||0;
+  if(!px || !(qty>0)){ info.textContent = ''; return; }
+  const hoje = qty*px;
+  let t = 'Cotação agora '+fmt(px)+' — essa quantidade vale '+fmt(hoje)+' hoje.';
+  if(totEl.dataset.auto==='1') t += ' Preenchi com o valor de hoje: troque pelo que você pagou de verdade.';
+  else if(pago>0){ const r = (hoje-pago)/pago*100; t += ' Rentabilidade: '+(r>=0?'+':'')+r.toFixed(1).replace('.',',')+'%.'; }
+  info.textContent = t;
 }
+function preencheCusto(totEl, px, qtyEl){
+  const qty = parseFloat(qtyEl.value)||0;
+  if(px && qty>0 && (!totEl.value || totEl.dataset.auto==='1')){
+    totEl.value = Math.round(qty*px*100)/100;
+    totEl.dataset.auto = '1';
+  }
+}
+function custoDigitado(totEl, info, px, qtyEl){
+  totEl.dataset.auto = '';
+  custoHint(info, px, qtyEl, totEl);
+}
+function updCriptoTotal(){ preencheCusto(iCAvg, formPxCripto, iCQty); custoHint(iCInfo, formPxCripto, iCQty, iCAvg); }
 async function quoteB3Form(){
   const tk = iTicker.value.trim().toUpperCase();
   formPxB3 = null;
@@ -2629,11 +2652,7 @@ async function quoteB3Form(){
     } else iB3Info.textContent = '"'+tk+'" não encontrado na brapi.';
   }catch(e){ iB3Info.textContent = 'Sem conexão para buscar a cotação — preencha o valor manualmente.'; }
 }
-function updB3Total(){
-  const qty = parseFloat(iQty.value)||0;
-  if(formPxB3 && qty>0) iAvg.value = Math.round(qty*formPxB3*100)/100;
-  iB3Info.textContent = '';
-}
+function updB3Total(){ preencheCusto(iAvg, formPxB3, iQty); custoHint(iB3Info, formPxB3, iQty, iAvg); }
 function saveInv(e){
   e.preventDefault();
   const k = iKind.value;
@@ -2650,7 +2669,7 @@ function saveInv(e){
       lastPrice: (editing && editing.lastPrice) || avgPrice};
   } else if(k==='rf'){
     if(!iRfName.value.trim() || !num(iPrincipal) || !num(iRate) || !iStart.value) return alertInv();
-    inv = {...inv, name:iRfName.value.trim(), principal:num(iPrincipal), startDate:iStart.value, indexer:iIdx.value, rate:num(iRate),
+    inv = {...inv, name:iRfName.value.trim(), inst:iRfInst.value.trim(), principal:num(iPrincipal), startDate:iStart.value, indexer:iIdx.value, rate:num(iRate),
       curValue: (editing && editing.curValue) || num(iPrincipal)};
   } else if(k==='cripto'){
     const sym = iCoin.value.trim().toUpperCase();
@@ -2708,6 +2727,41 @@ function irDiscrim(i){
   if(i.kind==='rf') return String(i.rate).replace('.',',')+' '+IDX_LBL[i.indexer]+', aplicado em '+fmtDate(i.startDate);
   return 'Registro manual';
 }
+// Tipo do título pelo nome: LCI/LCA etc. são produtos diferentes de CDB (e isentos), então
+// não podem cair no mesmo grupo só por terem a mesma taxa.
+function rfProduto(nome){
+  const n = (nome||'').toUpperCase();
+  const m = n.match(/\b(LCI|LCA|CRI|CRA|LC|RDB|LIG|DEB[EÊ]NTURE|TESOURO\s+(SELIC|IPCA|PREFIXADO|RENDA|EDUCA))/);
+  return m ? m[0].replace(/\s+/g,' ') : 'CDB';
+}
+const normInst = t => (t||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Aplicações do mesmo título (mesmo produto, banco, indexador e taxa) compradas em datas
+// diferentes viram UMA linha no demonstrativo, com as aplicações listadas na discriminação.
+function irAgrupaRF(list){
+  const grupos = new Map(), resto = [];
+  for(const i of list){
+    if(i.kind!=='rf'){ resto.push(i); continue; }
+    const k = [rfProduto(i.name), normInst(i.inst), i.indexer, Number(i.rate)].join('|');
+    if(!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(i);
+  }
+  const linhas = resto.map(i=>({itens:[i], kind:i.kind, nome:invName(i)}));
+  for(const itens of grupos.values()){
+    itens.sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||''));
+    const i0 = itens[0];
+    const nome = itens.length===1 ? invName(i0)
+      : rfProduto(i0.name)+' '+String(i0.rate).replace('.',',')+' '+IDX_LBL[i0.indexer]+(i0.inst?' — '+i0.inst:'');
+    linhas.push({itens, kind:'rf', nome});
+  }
+  return linhas.sort((a,b)=>a.nome.localeCompare(b.nome));
+}
+function irDiscrimGrupo(l){
+  if(l.itens.length===1) return irDiscrim(l.itens[0]);
+  const i0 = l.itens[0];
+  return String(i0.rate).replace('.',',')+' '+IDX_LBL[i0.indexer]+(i0.inst?', '+esc(i0.inst):'')+'. '
+    + l.itens.length+' aplicações: '
+    + l.itens.map(i=>fmt(i.principal)+' em '+fmtDate(i.startDate)).join('; ')+'.';
+}
 function exportIRStatement(){
   const list = db.investments;
   const w = window.open('', '_blank');
@@ -2715,12 +2769,11 @@ function exportIRStatement(){
   const hoje = fmtDate(todayISO());
   let rows = '', totCusto = 0, totAtual = 0;
   if(list.length){
-    const ordenada = [...list].sort((a,b)=>invName(a).localeCompare(invName(b)));
-    for(const i of ordenada){
-      const [cod, codLbl] = irCode(i);
-      const custo = invCost(i), atual = invCur(i);
+    for(const l of irAgrupaRF(list)){
+      const [cod, codLbl] = irCode(l.itens[0]);
+      const custo = l.itens.reduce((s,i)=>s+invCost(i),0), atual = l.itens.reduce((s,i)=>s+invCur(i),0);
       totCusto += custo; totAtual += atual;
-      rows += `<tr><td>${cod}</td><td>${esc(codLbl)}</td><td><b>${esc(invName(i))}</b><br><span class="sub">${irDiscrim(i)}</span></td>
+      rows += `<tr><td>${cod}</td><td>${esc(codLbl)}</td><td><b>${esc(l.nome)}</b><br><span class="sub">${irDiscrimGrupo(l)}</span></td>
         <td class="r">${fmt(custo)}</td><td class="r">${fmt(atual)}</td></tr>`;
     }
   }
@@ -2738,6 +2791,7 @@ function exportIRStatement(){
     <div class="gen">Gerado pelo Saldo em ${hoje} — posição do momento da emissão</div>
     <div class="warn">⚠ <b>Isso não é orientação tributária.</b> É um resumo organizado a partir dos seus lançamentos manuais no app, para ajudar você (ou seu contador) a preencher a Ficha de Bens e Direitos.
       A coluna <b>"Valor de aquisição"</b> é o que normalmente vai no campo "Situação em 31/12" — o valor de mercado atual é só informativo, não costuma entrar nessa ficha.
+      Aplicações de renda fixa do <b>mesmo título</b> (mesmo produto, banco, indexador e taxa) aparecem somadas numa linha só, com cada aplicação listada. Preencha o banco no cadastro do ativo para que títulos de bancos diferentes não se juntem.
       Os <b>códigos são sugestões</b> e podem mudar de um ano para o outro: confira sempre no programa oficial da Receita Federal do ano da sua declaração.
       Para o campo "Situação em 31/12 do ano anterior", use o que você já declarou no ano passado (o próprio programa da Receita costuma trazer isso pronto).
       Para ganho de capital de ativos <b>vendidos</b> durante o ano e para conferência oficial dos rendimentos, use o <b>Informe de Rendimentos</b> que sua corretora/banco é obrigada a fornecer — ele é a fonte oficial, este demonstrativo é só um organizador.</div>
@@ -3122,7 +3176,7 @@ function renderInv(){
       let title, sub;
       if(i.kind==='b3'){ title = i.ticker; sub = i.qty+' un · médio '+fmt(i.avgPrice); }
       else if(i.kind==='rf'){
-        title = i.name; sub = i.rate+' '+IDX_LBL[i.indexer];
+        title = i.name + (i.inst ? ' · '+i.inst : ''); sub = i.rate+' '+IDX_LBL[i.indexer];
         // a conta aberta: quantos dias entraram e ate quando a taxa estava publicada. Sem isso
         // era impossivel saber por que o numero difere do extrato — agora da pra comparar.
         if(i.rfDays) sub += ' · '+i.rfDays+' dia'+(i.rfDays===1?'':'s')+' úteis desde '+fmtDate(i.startDate);
