@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saldo</title>
-<meta name="theme-color" content="#14503B">
+<meta name="theme-color" content="#F6F4EF">
 <meta name="description" content="Controle de gastos, investimentos e patrimônio.">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#F6F5F1; --card:#FFFFFF; --card2:#F0EFEA; --text:#1C1B18; --muted:#6A6862; --dim:#9B9890;
@@ -257,14 +257,6 @@
   /* lateral: mesma superfície da página, separada por um fio */
   .sidebar{width:224px;background:var(--bg);border-right:1px solid var(--line);padding:22px 12px 16px;gap:18px}
   .brand{padding:0 10px;gap:9px}
-  .brand-logo{width:40px;height:22px;border-radius:999px;padding:0;cursor:pointer;
-    background:linear-gradient(90deg,#fff 0 50%,#111210 50% 100%);border:1px solid var(--text);
-    display:block;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .brand-logo:focus-visible{outline:2px solid var(--text);outline-offset:2px}
-  .brand-logo i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;
-    background:#111210;transition:left .18s ease,background .18s ease}
-  :root[data-theme="dark"] .brand-logo i{left:21px;background:#fff}
-  .brand-logo i::after{display:none}
   .brand-name{color:var(--text);font-weight:600;font-size:16px;letter-spacing:-.02em}
   .brand-sub{display:none}
   .nav-sec{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--dim);padding:16px 10px 6px}
@@ -383,69 +375,307 @@
     .bottom-nav svg{stroke-width:1.7}
     .pageheading h1{font-size:21px}
   }
+
+  /* ===== redesign 5 — Claude Design "Saldo v2": papel quente, verde-floresta, números em serifa,
+     navegação no topo (Geral / Patrimônio + subabas com o número de cada tela) ===== */
+  :root{
+    --bg:#F6F4EF; --card:#FFFFFF; --card2:#EFECE5; --track:#EAE6DD; --text:#15201B; --muted:#5E6862; --dim:#8D948F;
+    --line:#E8E4DB; --edge:#E4E0D6; --rule:#D9D4C9; --bar:#E1DDD3; --sub:#FBFAF7;
+    --green:#2D6A4F; --forest:#1F4D3A; --red:#B4442F; --amber:#B7791F; --blue:#3B62A8;
+    --green-bg:#EAF3EC; --red-bg:#F7E7E3; --amber-bg:#F7EBD6; --amber-ink:#7A5112;
+    --head:#15201B; --navbg:#F6F4EF; --hero:#1F4D3A; --ink:#15201B; --onink:#F6F4EF;
+    --proj:repeating-linear-gradient(135deg,#9CCFAE 0 3px,#E3F1E7 3px 6px);
+    --serif:'Newsreader',Georgia,serif;
+  }
+  :root[data-theme="dark"]{
+    --bg:#111412; --card:#181C19; --card2:#20251F; --track:#2A302B; --text:#E8ECE7; --muted:#A2AAA4; --dim:#6E7771;
+    --line:#252B26; --edge:#2A302B; --rule:#353C36; --bar:#252B26; --sub:#151916;
+    --green:#7CC49B; --forest:#8FD1A8; --red:#E0806F; --amber:#D9A441; --blue:#86A5E0;
+    --green-bg:#1B2E24; --red-bg:#36211D; --amber-bg:#33290F; --amber-ink:#E2B860;
+    --head:#E8ECE7; --navbg:#111412; --hero:#1F4D3A; --ink:#E8ECE7; --onink:#111412;
+    --proj:repeating-linear-gradient(135deg,#4F8A68 0 3px,#1D2A22 3px 6px);
+  }
+  body{font-family:'Schibsted Grotesk',system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;letter-spacing:0;color:var(--text);background:var(--bg)}
+  h1,h2,h3,.brand-name,input,select,button,textarea{font-family:'Schibsted Grotesk',system-ui,sans-serif}
+  .val,.amt,.blabel,.daybox b{font-family:inherit;font-variant-numeric:tabular-nums}
+  a{color:var(--forest);text-underline-offset:2px} a:hover{color:var(--text)}
+  .big{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:normal}
+  .big.xl{font-size:60px} .big.l{font-size:56px} .big.m{font-size:52px} .big.s{font-size:44px}
+  .big .cents{color:var(--dim)}
+  .bigrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .bigrow .cur{font-size:18px;color:var(--muted)}
+  .kicker{font-size:13px;color:var(--muted)}
+  .mut{color:var(--muted)} .dim{color:var(--dim)} .r{text-align:right}
+  .only-mob{display:none}
+
+  /* logo = chave de tema: bolinha à esquerda no claro, à direita no escuro */
+  .brand-logo{width:26px;height:16px;border-radius:999px;background:#BFE3CB;border:none;padding:0;margin:0;position:relative;display:block;cursor:pointer;flex-shrink:0;overflow:visible;-webkit-tap-highlight-color:transparent}
+  .brand-logo:focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+  .brand-logo i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#1F4D3A;transition:left .32s cubic-bezier(.4,0,.2,1)}
+  :root[data-theme="dark"] .brand-logo i{left:12px;background:#1F4D3A}
+  .brand-logo i::after{display:none}
+  /* a troca de tema anima junto com a bolinha (classe posta por ~0,4s em setTheme) */
+  html.theme-anim, html.theme-anim *{transition:background-color .32s ease,color .32s ease,border-color .32s ease,left .32s cubic-bezier(.4,0,.2,1)!important}
+
+  /* topo */
+  .layout{display:block}
+  .topbar{position:sticky;top:0;z-index:15;display:flex;align-items:stretch;gap:32px;height:56px;padding:0 32px;background:var(--bg);border-bottom:1px solid var(--bar);flex-wrap:nowrap}
+  .topbrand{display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:-.3px;color:var(--text)}
+  .topbrand b{font-weight:700}
+  .cat-switch{display:flex;gap:24px;margin:0;padding:0;border:none;background:none;border-radius:0}
+  .cat-switch button{flex:none;border:none;background:none;cursor:pointer;padding:0;margin-bottom:-1px;font-size:15px;font-weight:600;color:var(--dim);border-bottom:2px solid transparent;border-radius:0;box-shadow:none}
+  .cat-switch button.on{color:var(--text);border-bottom-color:var(--forest);background:none;box-shadow:none}
+  .topspacer{flex:1}
+  .headctl{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+  .monthnav{display:flex;align-items:center;border:1px solid var(--rule);border-radius:6px;padding:0;background:none}
+  .monthnav .iconbtn{border:none;background:none;width:24px;height:30px;color:var(--muted)}
+  .monthnav b{min-width:0;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;padding:0 2px}
+  .searchbox{width:200px;border:1px solid var(--rule);border-radius:6px;padding:6px 10px;background:none;gap:8px;color:var(--dim)}
+  .searchbox input{font-size:13px;color:var(--text);min-width:0}
+  .searchbox input::placeholder{color:var(--dim)}
+  .searchbox kbd{font:inherit;font-size:12px;color:var(--dim);white-space:nowrap}
+  .iconbtn{border:1px solid var(--rule);background:none;color:var(--muted);border-radius:6px;width:30px;height:30px}
+  .btn.newtx{background:var(--ink);color:var(--onink);font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;white-space:nowrap}
+  .avatar{width:30px;height:30px;border-radius:50%;background:#1F4D3A;color:#BFE3CB;display:grid;place-items:center;font-size:11px;font-weight:600;border:none;cursor:pointer;margin-left:4px;flex-shrink:0;padding:0}
+  .subnav{display:flex;padding:0 32px;border-bottom:1px solid var(--bar);background:var(--sub);overflow-x:auto}
+  .subnav button{border:none;background:none;cursor:pointer;text-align:left;padding:12px 28px 11px 0;margin-right:28px;margin-bottom:-1px;border-bottom:2px solid transparent;border-right:1px solid var(--track);border-radius:0;flex-shrink:0}
+  .subnav button:last-child{border-right:none}
+  .subnav .l{font-size:14px;font-weight:600;color:var(--muted)}
+  .subnav .f{font-size:12px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .subnav button.on{border-bottom-color:var(--forest)}
+  .subnav button.on .l{color:var(--text)}
+  .contentcol main{max-width:none;padding:28px 32px 40px}
+  .pageheading{display:none}
+
+  /* superfícies */
+  .panel{background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+  .panel.mini{padding:16px 18px}
+  .panel h2{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text);letter-spacing:0}
+  .phd{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:14px}
+  .phd .mut{font-weight:400;font-size:13px}
+  .phd a{font-weight:400;font-size:13px}
+  .legend2{font-size:12px;font-weight:400;color:var(--muted);display:flex;gap:14px;align-items:center}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:5px;vertical-align:-1px}
+  .sw.real{background:var(--forest)} .sw.proj{background:var(--proj)}
+  .sechd{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin:0 0 8px}
+  .sechd a{font-size:13px;font-weight:400}
+  .pagehd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .note{font-size:13px;color:var(--muted);background:var(--card2);border-radius:6px;padding:12px 14px;line-height:1.5}
+  .row{border-bottom:1px solid var(--line)}
+  .pos{color:var(--green)} .neg{color:var(--red)} .muted{color:var(--muted)}
+  .btn{background:var(--ink);color:var(--onink);border-radius:6px;font-weight:600;font-size:13px;padding:8px 14px}
+  .btn.sm{padding:6px 11px;font-size:12.5px}
+  .btn.ghost{background:none;color:var(--text);border:1px solid var(--rule)}
+  .btn.ghost:hover{background:var(--card2)}
+  .btn.danger{background:none;color:var(--red);border:none}
+  .lnk{border:none;background:none;color:var(--forest);font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:0}
+  .lnk:hover{color:var(--text)}
+  .xb{border:none;background:none;color:var(--dim);cursor:pointer;width:26px;height:26px;border-radius:4px;font-size:13px;line-height:1;display:inline-grid;place-items:center;padding:0}
+  .xb:hover{background:var(--card2);color:var(--text)}
+  .xb.ok{color:var(--forest)}
+  .acts{display:flex;gap:2px;justify-content:flex-end}
+  input,select{background:var(--card);border:1px solid var(--rule);border-radius:6px}
+  input:focus,select:focus{border-color:var(--forest)}
+  dialog{border-radius:10px;border:1px solid var(--edge)}
+  .pill{border-radius:4px}
+  .menu-btn{border:1px solid var(--rule);border-radius:6px;background:none;width:32px;height:32px}
+  .menu-list{border-radius:8px}
+  .banner{border-radius:6px}
+
+  /* tabelas em grade (lançamentos, orçamento, ativos) */
+  .tgrid{display:grid;align-items:center;column-gap:14px;font-variant-numeric:tabular-nums}
+  .thd{font-size:12px;color:var(--dim);padding:8px 0;border-bottom:1px solid var(--rule)}
+  .tbd{font-size:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .tbd.tap{cursor:pointer}
+  .tbd.tap:hover{background:var(--sub)}
+  .tbd.tap:focus-visible{outline:2px solid var(--forest);outline-offset:-2px}
+  .t1{font-weight:500}
+  .tgrid .t1,.tgrid .t2{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tgrid .t2{font-size:12px;color:var(--dim)}
+  .tgrid>span{min-width:0}
+  .ini{width:34px;height:34px;border-radius:6px;background:var(--track);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);font-style:normal}
+  .txg{grid-template-columns:90px minmax(0,1fr) 140px 120px 110px}
+  .txg .c-ini,.txg .t2{display:none!important}
+  .txg .c-cat,.txg .c-acc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dayhd{display:none}
+  .txfoot{display:flex;justify-content:flex-end;gap:28px;padding:14px 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .txfoot b{color:var(--text)} .txfoot b.pos{color:var(--green)}
+  .sumbar{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);padding:10px 12px;background:var(--card2);border-radius:6px;margin-bottom:18px;font-variant-numeric:tabular-nums}
+  .sumbar b{color:var(--text)}
+  .txbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .tpills{display:flex;gap:6px}
+  .tpills button,.pillsel{padding:6px 12px;border-radius:6px;border:1px solid var(--rule);background:none;color:var(--muted);font-size:13px;cursor:pointer;width:auto;min-width:0}
+  .tpills button.on{background:var(--ink);border-color:var(--ink);color:var(--onink);font-weight:600}
+  input.pillsel{cursor:text;width:220px;color:var(--text)}
+
+  /* Início */
+  .dashgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+  .flowline{display:flex;gap:20px;font-size:14px;margin-top:6px;color:var(--muted);flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .fbars{display:flex;align-items:flex-end;gap:18px;height:180px;border-bottom:1px solid var(--rule)}
+  .fb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+  .fv{font-size:12px;white-space:nowrap}
+  .fr{width:100%;border-radius:2px 2px 0 0;min-height:2px}
+  .fr.real{background:var(--forest)} .fr.proj{background:var(--proj)}
+  .fmonths{display:flex;gap:18px;margin-top:8px}
+  .fmonths span{flex:1;text-align:center;font-size:12px;color:var(--dim)}
+  .brow{padding:9px 0}
+  .bhd{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+  .ptrack{position:relative;height:6px;background:var(--track);border-radius:2px}
+  .ptrack i{display:block;height:100%;border-radius:2px;max-width:100%}
+  .ptrack u{position:absolute;top:-3px;width:2px;height:12px;background:var(--text)}
+  .upr{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--card2);font-size:13px;font-variant-numeric:tabular-nums}
+  .upr .dd{width:44px;color:var(--amber);font-weight:600;flex-shrink:0}
+  .upr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+  .grid2 .panel{margin-bottom:0}
+  .newsbox{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .newsbox .tip-t{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;letter-spacing:0;text-transform:none}
+  .newsbox .tip-b,.newsbox a.tip-b.newslink{display:block;font-size:13.5px;color:var(--text);text-decoration:none;padding:9px 0;margin:0;border-bottom:1px solid var(--line);-webkit-line-clamp:unset}
+  .newsbox a.tip-b.newslink:hover{color:var(--forest)}
+
+  /* Orçamento */
+  .bgg{grid-template-columns:160px minmax(0,1fr) 120px 140px 28px;column-gap:20px}
+  .bgg.tbd{padding:14px 0}
+  .bgg .ptrack{height:8px} .bgg .ptrack u{top:-4px;height:16px}
+  .paceglyph{display:inline-block;width:2px;height:12px;background:var(--text);vertical-align:-1px;margin-right:6px}
+
+  /* Fixos */
+  .fixgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+  .calhd,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .calhd{font-size:12px;color:var(--dim);padding-bottom:6px}
+  .calg{border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+  .calc{height:82px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 7px;min-width:0;overflow:hidden;background:var(--card)}
+  .calc.off{background:var(--card2)}
+  .calc.today{background:var(--green-bg)}
+  .calc .d{font-size:12px}
+  .calc.today .d{color:var(--forest);font-weight:700}
+  .calc .it{margin-top:4px;font-size:11px;padding:2px 5px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--amber-bg);color:var(--amber-ink);cursor:pointer}
+  .calc .it.paid{background:var(--card2);color:var(--dim)}
+  .calc .it.in{background:var(--green-bg);color:var(--green)}
+  .strip{display:none}
+  .fxg{display:grid;grid-template-columns:50px minmax(0,1fr) auto 70px auto;column-gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+  .fxg .dd{font-size:13px}
+  .fxg.open .dd{color:var(--amber);font-weight:600}
+  .fxg.paid{color:var(--dim)}
+  .fxg.paid .nm{text-decoration:line-through}
+  .fxg .nm{cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fxg .nm-c{min-width:0}
+  .fxg .nm-c .t2{display:block;font-size:12px;color:var(--green);text-decoration:none}
+  .fxg .st{font-size:12px;text-align:right}
+  .fxg.open .st{color:var(--amber)}
+  .fxg .st.neg{color:var(--red)}
+  .grphd{font-size:12px;font-weight:600;color:var(--muted);margin:20px 0 2px}
+  .grphd:first-child{margin-top:0}
+  .fxsum{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end;padding:14px 0 4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fxsum b{color:var(--text);font-weight:600} .fxsum b.pos{color:var(--green)} .fxsum b.neg{color:var(--red)}
+
+  /* Investir / Patrimônio */
+  .gridInv{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:36px;margin-bottom:28px}
+  .allocbar{display:flex;height:26px;border-radius:3px;overflow:hidden;gap:2px}
+  .allocrow{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .allocrow .sw{width:9px;height:9px;margin:0}
+  .ivg{grid-template-columns:minmax(0,1fr) 110px 120px 72px 84px}
+  .ivg.tbd{padding:13px 0}
+  .gridNW{gap:40px;margin:30px 0 28px}
+  .tdhd{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--text)}
+  .tdhd .lnk{margin-left:10px;font-size:12.5px}
+
+  /* Planejar: conversa com fio à esquerda, como no design */
+  .chatmsg{background:none;border-radius:0;padding:0 0 0 12px;border-left:2px solid var(--forest);max-width:none;font-size:14px;line-height:1.5;margin-bottom:14px}
+  .chatmsg.me{background:none;border-left-color:var(--rule);margin-left:0}
+  .coach-ava{border-radius:6px;background:#1F4D3A;color:#BFE3CB}
+  .coach-input{border:1px solid var(--rule);border-radius:6px}
+  .coach-send{border-radius:6px;background:var(--ink);color:var(--onink)}
+
+  .privacy .big,.privacy .subnav .f,.privacy .flowline{filter:blur(7px)}
+
+  @media(max-width:940px){
+    .only-web{display:none!important}
+    .only-mob{display:block}
+    .topbar{height:auto;flex-wrap:wrap;gap:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 0;align-items:center}
+    .topbrand{flex:1;min-width:0}
+    .topspacer,.searchbox,.btn.newtx{display:none}
+    .headctl{gap:8px}
+    .monthnav b{font-size:13px}
+    .cat-switch{order:5;flex:1 1 100%;margin:18px 0 0;gap:24px;border:none}
+    .cat-switch button{padding:0 0 10px;font-size:15px;font-weight:600}
+    .subnav{display:none}
+    .contentcol main{padding:22px 20px 110px}
+    .bottom-nav{display:flex;justify-content:stretch;padding:0 8px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--bg);backdrop-filter:none;border-top:1px solid var(--bar)}
+    .bottom-nav button{flex:1;padding:10px 0 0;margin-top:-1px;border-top:2px solid transparent;color:var(--dim);gap:0}
+    .bottom-nav button span{font-size:12px;font-weight:600}
+    .bottom-nav button.on{color:var(--text);border-top-color:var(--forest)}
+    .bottom-nav svg{display:none}
+    .fab{bottom:88px;right:16px;width:52px;height:52px;border-radius:12px;background:var(--ink);color:var(--onink);font-size:1.6rem;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+    .big.xl{font-size:46px} .big.l{font-size:44px} .big.m{font-size:40px} .big.s{font-size:40px}
+    .bigrow .cur{font-size:16px}
+    .dashgrid,.fixgrid,.grid2{grid-template-columns:1fr;gap:12px}
+    .dashgrid .panel{margin:0}
+    .dashgrid>div:first-child .panel{margin-top:22px}
+    .panel{padding:14px}
+    .fbars{height:110px;gap:8px}
+    .fmonths{gap:8px}
+    .fv{font-size:11px}
+    .tgrid.thd{display:none}
+    .txg{grid-template-columns:34px minmax(0,1fr) auto;column-gap:12px}
+    .txg .c-ini{display:block!important}
+    .txg .t2{display:block!important}
+    .txg .c-dt,.txg .c-cat,.txg .c-acc{display:none}
+    .dayhd{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin:16px 0 2px;font-variant-numeric:tabular-nums}
+    .txbar{gap:8px}
+    .tpills{gap:18px;width:100%;margin-bottom:4px}
+    .tpills button{border:none;padding:0;background:none;color:var(--dim)}
+    .tpills button.on{background:none;color:var(--text);font-weight:600}
+    input.pillsel{width:100%;order:9}
+    .bgg{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n sl x" "bar bar bar" "pd pd pd";row-gap:8px}
+    .bgg .c-n{grid-area:n} .bgg .c-bar{grid-area:bar} .bgg .c-sl{grid-area:sl} .bgg .c-pd{grid-area:pd;text-align:left;font-size:12px} .bgg .c-x{grid-area:x}
+    .calwrap{display:none}
+    .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:20px 0 22px}
+    .strip div{height:38px;border-radius:4px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums}
+    .strip .today{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+    .strip i{width:4px;height:4px;border-radius:50%;margin-top:2px;background:transparent}
+    .strip i.due{background:var(--amber)}
+    .fxg{grid-template-columns:44px minmax(0,1fr) auto auto}
+    .fxg .st{display:none}
+    .fxsum{justify-content:flex-start}
+    .ivg{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n v a" "n ch a";row-gap:2px}
+    .ivg .c-n{grid-area:n} .ivg .c-v{grid-area:v} .ivg .c-ch{grid-area:ch;font-size:12px} .ivg .c-a{grid-area:a} .ivg .c-k{display:none}
+    .gridNW{gap:22px}
+  }
+  .only-mob-flex{display:none} .om{display:none}
+  @media(max-width:940px){ .only-mob-flex{display:flex} .om{display:inline}
+    .txbar select.pillsel{flex:1 1 0;min-width:0}
+    .txbar>span[style]{display:none}
+    .sumbar>span:last-child{white-space:nowrap} }
 </style>
 </head>
 <body>
 
 <div class="layout">
-<aside class="sidebar">
-  <div class="brand">
-    <button type="button" class="brand-logo" onclick="logoTema(event)" aria-label="Tema: esquerda claro, direita escuro" title="Tema claro / escuro"><i></i></button>
-    <div>
-      <div class="brand-name">Saldo</div>
-      <div class="brand-sub">Finanças pessoais</div>
-    </div>
-  </div>
-  <nav id="sideNav">
-    <div class="nav-sec">GERAL</div>
-    <button class="nav-item on" data-tab="dash">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>
-      Início</button>
-    <button class="nav-item" data-tab="tx">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
-      Lançamentos</button>
-    <button class="nav-item" data-tab="budget">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
-      Orçamento</button>
-    <button class="nav-item" data-tab="rec">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
-      Fixos</button>
-    <div class="nav-sec">PATRIMÔNIO</div>
-    <button class="nav-item" data-tab="inv">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>
-      Investir</button>
-    <button class="nav-item" data-tab="nw">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M5 20V8l7-5 7 5v12M9 20v-6h6v6"></path></svg>
-      Patrimônio</button>
-    <button class="nav-item" data-tab="plan">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
-      Planejar</button>
-  </nav>
-  <div class="tip" id="dicaBox" style="display:none"></div>
-</aside>
-
 <div class="contentcol">
 <header class="topbar">
-  <div class="topbrand"><button type="button" class="brand-logo" onclick="logoTema(event)" aria-label="Tema: esquerda claro, direita escuro" title="Tema claro / escuro"><i></i></button><b>Saldo</b></div>
-  <div class="searchbox">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
-    <input id="globalSearch" placeholder="Buscar lançamentos em todos os meses..." oninput="globalSearchGo(this.value)">
+  <div class="topbrand"><button type="button" class="brand-logo" onclick="logoTema()" aria-label="Trocar tema: esquerda claro, direita escuro" title="Tema claro / escuro"><i></i></button><b>Saldo</b></div>
+  <div class="cat-switch" id="catSwitch">
+    <button data-cat="geral">Geral</button>
+    <button data-cat="patrimonio">Patrimônio</button>
   </div>
+  <div class="topspacer"></div>
   <div class="headctl">
     <div class="monthnav">
-      <button class="iconbtn" onclick="shiftMonth(-1)">‹</button>
+      <button class="iconbtn" onclick="shiftMonth(-1)" aria-label="Mês anterior">‹</button>
       <b id="monthLabel"></b>
-      <button class="iconbtn" onclick="shiftMonth(1)">›</button>
+      <button class="iconbtn" onclick="shiftMonth(1)" aria-label="Próximo mês">›</button>
     </div>
+    <label class="searchbox">
+      <input id="globalSearch" placeholder="Buscar" oninput="globalSearchGo(this.value)">
+      <kbd id="searchKbd">⌘K</kbd>
+    </label>
     <button class="iconbtn" id="eyeBtn" onclick="togglePrivacy()" title="Ocultar/mostrar valores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-    <button class="iconbtn" onclick="dlgBackup.showModal()" title="Backup e configurações"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button>
-    <button class="btn newtx" onclick="openTxDialog()">+ Novo lançamento</button>
+    <button class="btn newtx" onclick="openTxDialog()">+ Lançamento</button>
+    <button class="avatar" id="avatarBtn" onclick="dlgBackup.showModal()" title="Configurações e backup" aria-label="Configurações e backup"></button>
   </div>
 </header>
-<div class="cat-switch" id="catSwitch">
-  <button data-cat="geral">Geral</button>
-  <button data-cat="patrimonio">Patrimônio</button>
-</div>
+<nav class="subnav" id="subNav"></nav>
 
 <main>
   <div class="pageheading">
@@ -458,45 +688,52 @@
   <div id="bankNotice" class="banner" style="display:none;background:var(--green-bg);border-color:var(--green);color:#14503B"></div>
   <!-- DASHBOARD -->
   <section class="tab on" id="tab-dash">
-    <div class="cards cards4">
-      <div class="card hero"><div class="lbl">Saldo disponível</div><div class="val" id="dTotal"></div><div class="sub" id="dTotalSub"></div></div>
-      <div class="card"><div class="lbl">Entradas</div><div class="val pos" id="dInc"></div><div class="sub" id="dIncSub"></div></div>
-      <div class="card"><div class="lbl">Saídas</div><div class="val neg" id="dExp"></div><div class="sub" id="dExpSub"></div></div>
-      <div class="card"><div class="lbl">Balanço do mês</div><div class="val" id="dNet"></div><div class="sub" id="dNetSub"></div></div>
-      <div class="card"><div class="lbl">Investimentos</div><div class="val" id="dInvCard"></div></div>
-    </div>
-    <div class="panel">
-      <h2>Previsão de saldo <span class="pill ok">Próximos 6 meses</span></h2>
-      <p class="muted" style="font-size:.8rem;margin:-6px 0 10px">Simulação com base nas contas fixas e média de gastos variáveis.</p>
-      <div id="dForecastChart"></div>
-      <div id="dForecastSummary" style="margin-top:8px;font-size:.85rem"></div>
-    </div>
-    <div class="grid3">
-      <div class="panel mini">
-        <h2>Despesas por categoria</h2>
-        <div class="chartwrap" id="dDonut"></div>
+    <div class="dashgrid">
+      <div>
+        <div class="kicker" id="dTotalLbl">Disponível nas contas</div>
+        <div class="bigrow"><span class="cur">R$</span><span class="big xl val" id="dTotal"></span></div>
+        <div class="flowline" id="dFlow"></div>
+        <div class="kicker" id="dTotalSub" style="margin-top:4px;font-size:12.5px"></div>
+        <div class="panel" style="margin-top:28px">
+          <div class="phd"><span>Saldo previsto até <span id="dFcEnd"></span></span><span class="legend2"><span><i class="sw real"></i>real</span><span><i class="sw proj"></i>projeção</span></span></div>
+          <div id="dForecastChart"></div>
+          <div id="dForecastSummary" class="kicker" style="margin-top:14px;line-height:1.5"></div>
+        </div>
       </div>
-      <div class="panel mini">
-        <h2>Orçamento</h2>
-        <div id="dBudgets"></div>
-      </div>
-      <div class="panel mini">
-        <h2>Próximas contas fixas <a href="#" onclick="goTab('rec');return false">Ver todas</a></h2>
-        <div id="dUpcoming"></div>
+      <div>
+        <div class="panel">
+          <div class="phd" style="margin-bottom:0"><span>Ritmo do orçamento</span><span class="mut" id="dPaceDay"></span></div>
+          <div class="kicker" id="dPaceSub" style="margin:4px 0 8px"></div>
+          <div id="dBudgets"></div>
+        </div>
+        <div class="panel">
+          <div class="phd" style="margin-bottom:6px"><span>Vence em breve</span><a href="#" onclick="goTab('rec');return false">Ver fixos</a></div>
+          <div id="dUpcoming"></div>
+        </div>
       </div>
     </div>
-    <div class="panel">
-      <h2>Últimos 6 meses <span style="font-size:.72rem;font-weight:400" class="muted">■<span class="pos">receitas</span> ■<span class="neg">despesas</span></span></h2>
-      <div class="bars6" id="dBars"></div>
+    <div style="margin-top:28px">
+      <div class="sechd"><span>Últimos lançamentos</span><a href="#" onclick="goTab('tx');return false">Todos os lançamentos</a></div>
+      <div id="dRecent"></div>
     </div>
+    <div class="grid2">
+      <div class="panel"><h2>Despesas por categoria</h2><div class="chartwrap" id="dDonut"></div></div>
+      <div class="panel"><h2>Últimos 6 meses <span style="font-size:12px;font-weight:400" class="muted"><i class="sw" style="background:var(--green)"></i>receitas <i class="sw" style="background:var(--red);margin-left:8px"></i>despesas</span></h2><div class="bars6" id="dBars"></div></div>
+    </div>
+    <div class="newsbox" id="dicaBox" style="display:none"></div>
   </section>
 
   <!-- TRANSAÇÕES -->
   <section class="tab" id="tab-tx">
-    <div class="filters">
-      <select id="fCat" onchange="renderTx()"></select>
-      <select id="fAcc" onchange="renderTx()"></select>
-      <input id="fSearch" placeholder="Buscar em todos os meses..." oninput="renderTx()">
+    <div class="txbar">
+      <div class="tpills" id="txTypes">
+        <button type="button" data-t="" class="on">Todos</button><button type="button" data-t="receita">Entradas</button><button type="button" data-t="despesa">Saídas</button><button type="button" data-t="cartao">Cartão</button>
+      </div>
+      <select id="fCat" class="pillsel" onchange="renderTx()"></select>
+      <select id="fAcc" class="pillsel" onchange="renderTx()"></select>
+      <input id="fSearch" class="pillsel" placeholder="Buscar em todos os meses..." oninput="renderTx()">
+      <span style="flex:1"></span>
+      <button type="button" class="lnk only-web" onclick="exportCSV()" style="margin-right:8px">Exportar CSV</button>
       <div class="menu" id="menuTx" style="flex:none;min-width:0">
         <button type="button" class="menu-btn" onclick="toggleMenu('menuTx')" title="Mais ações" aria-label="Mais ações">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="12" cy="19" r="1.7"></circle></svg>
@@ -505,6 +742,7 @@
           <button type="button" onclick="runFromMenu(()=>openImportDialog('tx'))"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg> Importar extrato</button>
           <button type="button" id="btnBankSync" onclick="runFromMenu(syncBankData)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18V9M10 18V9M14 18V9M18 18V9M12 2l9 7H3l9-7z"></path></svg> Atualizar do banco</button>
           <button type="button" onclick="runFromMenu(openBankReconcile)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M3 7h18"></path><path d="M6 7l-3 6a3 3 0 0 0 6 0L6 7zM18 7l-3 6a3 3 0 0 0 6 0l-3-6z"></path></svg> Ajustar saldo pra bater com o banco</button>
+          <button type="button" class="only-mob" onclick="runFromMenu(exportCSV)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"></path><path d="M14 2v6h6"></path></svg> Exportar CSV</button>
         </div>
       </div>
     </div>
@@ -513,10 +751,14 @@
 
   <!-- ORÇAMENTO -->
   <section class="tab" id="tab-budget">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <div class="pagehd">
+      <div>
+        <div class="bigrow"><span class="big m val" id="bSpent"></span><span class="dim" id="bOf" style="font-size:16px"></span></div>
+        <div class="kicker" id="bNote" style="margin-top:4px"></div>
+      </div>
       <button class="btn sm" onclick="dlgBudget.showModal()">+ Definir limite</button>
     </div>
-    <div id="budgetList" class="gridBudget"></div>
+    <div id="budgetList" style="margin-bottom:28px"></div>
     <div class="panel">
       <h2>Despesas anuais (provisão mensal) <button class="btn sm" onclick="openSinkDialog()">+ Anual</button></h2>
       <div id="sinkList"></div>
@@ -526,11 +768,20 @@
 
   <!-- RECORRENTES -->
   <section class="tab" id="tab-rec">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-      <button class="btn sm" onclick="openRecDialog()">+ Nova conta fixa</button>
-    </div>
-    <div class="panel" style="padding:0;overflow:hidden">
-      <div id="recList"></div>
+    <div class="fixgrid">
+      <div class="calwrap" id="recCal"></div>
+      <div>
+        <div class="pagehd" style="margin-bottom:0">
+          <div>
+            <div class="kicker">Total de fixos</div>
+            <div class="big s val" id="recTot"></div>
+            <div class="kicker" id="recSub"></div>
+          </div>
+          <button class="btn sm" onclick="openRecDialog()">+ Nova</button>
+        </div>
+        <div class="strip" id="recStrip"></div>
+        <div id="recList" style="margin-top:22px"></div>
+      </div>
     </div>
   </section>
 
@@ -551,16 +802,15 @@
     </div>
     <div class="muted" id="iStatus" style="font-size:.78rem;margin-bottom:8px;text-align:right"></div>
     <div class="gridInv">
-      <div class="panel">
-        <div class="lbl" style="font-size:.85rem;color:var(--muted)">Carteira total</div>
-        <div class="val" id="iCur" style="font-size:1.7rem;color:var(--head);margin-top:4px"></div>
-        <div id="iProf" style="font-size:.85rem;font-weight:600;margin-top:4px"></div>
-        <div class="sub muted" style="font-size:.78rem;margin-bottom:18px">Total aplicado: <span id="iCost" class="amt"></span></div>
-        <div id="invAlloc" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap"></div>
+      <div>
+        <div class="kicker">Carteira</div>
+        <div class="bigrow"><span class="cur">R$</span><span class="big l val" id="iCur"></span></div>
+        <div id="iProf" style="font-size:14px;font-variant-numeric:tabular-nums"></div>
+        <div class="kicker" style="font-size:12px;margin-top:2px">Total aplicado: <span id="iCost" class="amt"></span></div>
+        <div class="sechd" style="margin:28px 0 8px">Alocação</div>
+        <div id="invAlloc"></div>
       </div>
-      <div class="panel" style="padding:0;overflow:hidden">
-        <div id="invList"></div>
-      </div>
+      <div id="invList"></div>
     </div>
     <div class="panel">
       <h2>Evolução patrimonial</h2>
@@ -607,21 +857,20 @@
 
   <!-- PATRIMÔNIO -->
   <section class="tab" id="tab-nw">
-    <div class="nwhero">
+    <div class="pagehd" style="align-items:flex-end;margin-bottom:0">
       <div>
-        <div class="lbl">Patrimônio líquido</div>
-        <div class="val" id="nwNet"></div>
-        <div class="sub" id="nwDelta"></div>
+        <div class="kicker">Patrimônio líquido</div>
+        <div class="bigrow"><span class="cur">R$</span><span class="big l val" id="nwNet"></span></div>
       </div>
-      <div class="nwhero-right">Ativos <b id="nwAtivos"></b><br>Dívidas <b id="nwPassivos"></b></div>
+      <div id="nwDelta" style="font-size:14px;padding-bottom:10px;font-variant-numeric:tabular-nums"></div>
     </div>
     <div class="gridNW">
-      <div class="panel">
-        <h2 style="color:var(--green)">Ativos <button class="btn sm" onclick="openAssetDialog()">+ Bem</button></h2>
+      <div>
+        <div class="tdhd"><span>Tenho<button class="lnk" onclick="openAssetDialog()">+ bem</button></span><span class="amt" id="nwAtivos"></span></div>
         <div id="nwAssets"></div>
       </div>
-      <div class="panel">
-        <h2 style="color:var(--red)">Dívidas <button class="btn sm" onclick="openDebtDialog()">+ Dívida</button></h2>
+      <div>
+        <div class="tdhd"><span>Devo<button class="lnk" onclick="openDebtDialog()">+ dívida</button></span><span class="amt neg" id="nwPassivos"></span></div>
         <div id="nwDebts"></div>
         <p class="muted" style="font-size:.78rem;margin-top:10px">Cartão de crédito com fatura em aberto já entra automaticamente como passivo — não cadastre de novo aqui. Parcela, CET e parcelas restantes são opcionais, mas serão usados nos módulos de saúde financeira e gestão de dívidas.</p>
       </div>
@@ -1035,6 +1284,8 @@
       <select id="themeSel" onchange="setTheme(this.value)" style="width:auto">
         <option value="auto">Seguir o aparelho</option><option value="light">Claro</option><option value="dark">Escuro</option>
       </select></div>
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:.9rem;flex:1">Seu nome</b>
+      <input id="userNameIn" placeholder="Para as iniciais do topo" style="width:200px" onchange="setUserName(this.value)"></div>
     <hr style="border:none;border-top:1px solid var(--line)">
     <b style="font-size:.9rem">Contas e cartões <button type="button" class="btn sm" onclick="openAccDialog()" style="margin-left:8px">+ Nova</button></b>
     <div id="accList"></div>
@@ -1331,44 +1582,86 @@ function forecastPath(vals, w, h, pad){
 const PAGE_TITLES = {dash:'Visão geral', tx:'Lançamentos', budget:'Orçamento', rec:'Contas fixas',
                      inv:'Investimentos', nw:'Patrimônio', plan:'Planejar'};
 
-// ===== navegação mobile: alternador Geral/Patrimônio + barra inferior de ícones =====
+// ===== navegação: Geral / Patrimônio no topo + subabas (web, com o número de cada tela)
+// ou barra inferior de texto (celular) =====
 const CAT_TABS = {geral:['dash','tx','budget','rec'], patrimonio:['inv','nw','plan']};
 const TAB_CAT = {}; Object.entries(CAT_TABS).forEach(([c,tabs])=>tabs.forEach(t=>TAB_CAT[t]=c));
 const BOTTOM_LABELS = {dash:'Início', tx:'Lançamentos', budget:'Orçamento', rec:'Fixos', inv:'Investir', nw:'Patrimônio', plan:'Planejar', accs:'Contas'};
 function renderBottomNav(cat, activeTab){
   const el = document.getElementById('bottomNav');
   if(!el) return;
+  el.innerHTML = CAT_TABS[cat].map(t=>`<button data-tab="${t}" class="${t===activeTab?'on':''}"><span>${BOTTOM_LABELS[t]}</span></button>`).join('');
+}
+// números de formatação curta usados no visual novo (sem "R$", que já aparece ao lado)
+const fmtN = v => (v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtI = v => Math.round(v||0).toLocaleString('pt-BR');
+// valor grande em serifa: inteiro em tinta, centavos apagados
+function bigMoney(v){
+  const s = fmtN(Math.abs(v)), k = s.lastIndexOf(',');
+  return (v<0?'−':'')+s.slice(0,k)+'<span class="cents">'+s.slice(k)+'</span>';
+}
+const INI_SKIP = new Set(['DE','DA','DO','DOS','DAS','E','A','O','EM','NO','NA']);
+function iniciais(s){
+  const w = (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
+  const f = w.filter(x=>!INI_SKIP.has(x));
+  const u = f.length ? f : w;
+  if(!u.length) return '·';
+  return u.length===1 ? u[0].slice(0,2) : u[0][0]+u[1][0];
+}
+// dia do mês em que "deveríamos estar" no orçamento (mês passado = fechado, futuro = 0)
+function paceInfo(ym){
+  const [y,m] = ym.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const cur = nowYM();
+  const day = ym<cur ? days : ym>cur ? 0 : new Date().getDate();
+  return {day, days, frac:day/days, rem:Math.max(1, days-day+1)};
+}
+function subFig(tab){
+  const mes = monthName(viewYM).split(' ')[0].toLowerCase();
+  if(tab==='dash'){ const t = db.accounts.filter(a=>a.type!=='cartao').reduce((s,a)=>s+accBalance(a),0); return 'R$ '+fmtI(t)+' disponível'; }
+  if(tab==='tx'){ const n = monthTx(viewYM).length; return n+' em '+mes; }
+  if(tab==='budget'){
+    const cats = Object.keys(db.budgets||{}); if(!cats.length) return 'sem limites';
+    const sp = spentByCat(viewYM), lim = cats.reduce((s,c)=>s+db.budgets[c],0), used = cats.reduce((s,c)=>s+(sp[c]||0),0);
+    return Math.round(used/lim*100)+'% usado';
+  }
+  if(tab==='rec'){ const n = db.recurring.filter(r=>!isPaid(r.id,viewYM)).length; return n ? n+' a vencer' : 'tudo pago'; }
+  if(tab==='inv') return 'R$ '+fmtI(db.investments.reduce((s,i)=>s+invCur(i),0));
+  if(tab==='nw') return 'R$ '+fmtI(nwTotals().net)+' líquido';
+  if(tab==='plan'){
+    const alvo = costOfLiving()*((db.settings.ef&&db.settings.ef.months)||6);
+    return alvo>0 ? 'reserva em '+Math.min(999,Math.round(efCurrent()/alvo*100))+'%' : 'reserva e coach';
+  }
+  return '';
+}
+function renderSubNav(){
+  const el = document.getElementById('subNav'); if(!el) return;
+  const tab = goTab.current || 'dash', cat = TAB_CAT[tab] || 'geral';
   el.innerHTML = CAT_TABS[cat].map(t=>{
-    const svg = document.querySelector('.nav-item[data-tab="'+t+'"] svg');
-    return `<button data-tab="${t}" class="${t===activeTab?'on':''}">${svg?svg.outerHTML:''}<span>${BOTTOM_LABELS[t]}</span></button>`;
+    let f = ''; try{ f = subFig(t); }catch(e){}
+    return `<button type="button" data-tab="${t}" class="${t===tab?'on':''}"><div class="l">${BOTTOM_LABELS[t]}</div><div class="f">${esc(f)}</div></button>`;
   }).join('');
 }
-const DATE_STR = (()=>{ const s = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long', year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); })();
-// saudação do Início: frase amigável sobre o orçamento (como no mockup), se houver limites definidos
-function dashGreeting(){
-  const cats = Object.keys(db.budgets||{});
-  if(!cats.length) return DATE_STR;
-  const spent = spentByCat(viewYM);
-  const lim = cats.reduce((s,c)=>s+db.budgets[c],0);
-  const used = cats.reduce((s,c)=>s+(spent[c]||0),0);
-  const mes = monthName(viewYM).split(' ')[0];
-  const diff = lim-used;
-  return diff>=0
-    ? `${mes} está indo bem — você está ${fmt(diff)} abaixo do orçamento.`
-    : `Atenção — você passou ${fmt(-diff)} do orçamento de ${mes.toLowerCase()}.`;
+function renderAvatar(){
+  const b = document.getElementById('avatarBtn'); if(!b) return;
+  const nome = (db.settings.userName||'').trim();
+  b.innerHTML = nome ? esc(iniciais(nome)) : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>';
+  const inp = document.getElementById('userNameIn');
+  if(inp && document.activeElement!==inp) inp.value = nome;
 }
+function setUserName(v){ db.settings.userName = (v||'').trim().slice(0,60); save(); }
+const DATE_STR = (()=>{ const s = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long', year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); })();
 function updateHeading(tab){
-  if(tab==='dash'){ pageTitle.textContent = 'Visão geral'; pageDate.textContent = dashGreeting(); }
-  else { pageTitle.textContent = PAGE_TITLES[tab]||'Saldo'; pageDate.textContent = DATE_STR; }
+  pageTitle.textContent = PAGE_TITLES[tab]||'Saldo'; pageDate.textContent = DATE_STR;
 }
 function goTab(tab){
-  document.querySelectorAll('#sideNav .nav-item').forEach(x=>x.classList.toggle('on', x.dataset.tab===tab));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on', s.id==='tab-'+tab));
   goTab.current = tab;
   updateHeading(tab);
   const cat = TAB_CAT[tab] || 'geral';
   document.querySelectorAll('.cat-switch button').forEach(b=>b.classList.toggle('on', b.dataset.cat===cat));
   renderBottomNav(cat, tab);
+  renderSubNav();
 }
 function globalSearchGo(q){
   if(goTab.current!=='tx') goTab('tx');
@@ -1388,8 +1681,8 @@ function toggleMenu(id){
 function runFromMenu(fn){ closeMenus(); fn(); }
 document.addEventListener('click', e=>{ if(!e.target.closest('.menu')) closeMenus(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMenus(); });
-document.getElementById('sideNav').addEventListener('click', e=>{
-  const b = e.target.closest('.nav-item'); if(!b) return;
+document.getElementById('subNav').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
   goTab(b.dataset.tab);
 });
 document.getElementById('catSwitch').addEventListener('click', e=>{
@@ -1399,6 +1692,19 @@ document.getElementById('catSwitch').addEventListener('click', e=>{
 document.getElementById('bottomNav').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   goTab(b.dataset.tab);
+});
+let txFiltro = '';
+document.getElementById('txTypes').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  txFiltro = b.dataset.t; renderTx();
+});
+// Ctrl+K / ⌘K foca a busca do topo
+document.getElementById('searchKbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform||'') ? '⌘K' : 'Ctrl K';
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && (e.key||'').toLowerCase()==='k'){
+    const g = document.getElementById('globalSearch');
+    if(g && g.offsetParent){ e.preventDefault(); g.focus(); g.select(); }
+  }
 });
 
 // ===== modo privacidade (borra os valores) =====
@@ -1416,17 +1722,21 @@ function applyTheme(){
   const dark = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   const m = document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content', dark ? '#111210' : '#F6F5F1');
+  if(m) m.setAttribute('content', dark ? '#111412' : '#F6F4EF');
   const sel = document.getElementById('themeSel'); if(sel) sel.value = t;
 }
-// clique na metade esquerda = claro, direita = escuro; pelo teclado alterna
-function logoTema(ev){
-  const b = ev.currentTarget, r = b.getBoundingClientRect();
-  const escuroAgora = document.documentElement.getAttribute('data-theme')==='dark';
-  const t = ev.detail===0 ? (escuroAgora?'light':'dark') : (ev.clientX - r.left < r.width/2 ? 'light' : 'dark');
-  setTheme(t);
+// logo = chave: bolinha à esquerda é o tema claro, à direita o escuro; cada toque alterna
+function logoTema(){
+  setTheme(document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
 }
+let themeAnimT = 0;
 function setTheme(t){
+  const h = document.documentElement;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    h.classList.add('theme-anim');
+    clearTimeout(themeAnimT);
+    themeAnimT = setTimeout(()=>h.classList.remove('theme-anim'), 420);
+  }
   try{ localStorage.setItem('saldoTheme', t); }catch(e){}
   applyTheme();
 }
@@ -3157,32 +3467,25 @@ function renderInv(){
   const cur = list.reduce((s,i)=>s+invCur(i),0);
   const prof = cur-cost;
   iCost.textContent = fmt(cost);
-  iCur.textContent = fmt(cur);
-  iProf.textContent = (prof>=0?'+ ':'− ')+fmt(Math.abs(prof))+(cost?' ('+(prof/cost*100).toFixed(1).replace('.',',')+'%)':'');
+  iCur.innerHTML = bigMoney(cur);
+  iProf.textContent = (prof>=0?'+ ':'− ')+fmtN(Math.abs(prof))+' de rentabilidade'+(cost?' · '+(prof>=0?'+':'−')+Math.abs(prof/cost*100).toFixed(1).replace('.',',')+'%':'');
   iProf.className = prof>=0?'pos':'neg';
   if(db.settings.lastQuoteUpdate && !iStatus.textContent)
     iStatus.textContent = 'Última atualização: '+new Date(db.settings.lastQuoteUpdate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
-  // donut de alocação por tipo (estilo do mockup)
-  const KIND_META = {rf:['Renda fixa','#2F7A58'], b3:['Ações/FIIs/ETFs','#4468A8'], cripto:['Cripto','#7A6CA6'], manual:['Fundos/outros','#B98A2E']};
+  // alocação por tipo: barra empilhada + legenda, como no design
+  const KIND_META = {rf:['Renda fixa','#1F4D3A'], b3:['Ações/FIIs/ETFs','#6FA585'], cripto:['Cripto','#BFE3CB'], manual:['Fundos/outros','#C9C2B2']};
   const byKind = {};
   for(const i of list) byKind[i.kind] = (byKind[i.kind]||0) + invCur(i);
   const kinds = Object.entries(byKind).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-  if(kinds.length && cur>0){
-    let acc = 0;
-    const segs = kinds.map(([k,v])=>{ const from=acc/cur*100, to=(acc+v)/cur*100; acc+=v; return `${KIND_META[k][1]} ${from.toFixed(1)}% ${to.toFixed(1)}%`; }).join(', ');
-    invAlloc.innerHTML = `
-      <div style="width:110px;height:110px;border-radius:50%;flex-shrink:0;background:conic-gradient(${segs});display:grid;place-items:center">
-        <div style="width:66px;height:66px;border-radius:50%;background:var(--card)"></div>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;gap:9px;min-width:150px">` +
-      kinds.map(([k,v])=>`<div style="display:flex;align-items:center;gap:8px"><span style="width:9px;height:9px;border-radius:3px;background:${KIND_META[k][1]};flex-shrink:0"></span><span style="font-size:.85rem;flex:1">${KIND_META[k][0]}</span><span class="amt" style="font-size:.82rem;color:var(--muted)">${(v/cur*100).toFixed(0)}%</span></div>`).join('')
-      + '</div>';
-  } else invAlloc.innerHTML = '';
+  invAlloc.innerHTML = kinds.length && cur>0
+    ? `<div class="allocbar">${kinds.map(([k,v])=>`<i style="width:${(v/cur*100).toFixed(2)}%;background:${KIND_META[k][1]}" title="${KIND_META[k][0]}"></i>`).join('')}</div>
+       <div style="margin-top:12px">${kinds.map(([k,v])=>`<div class="allocrow"><span class="sw" style="background:${KIND_META[k][1]}"></span><span style="flex:1">${KIND_META[k][0]}</span><span class="amt">${(v/cur*100).toFixed(0)}%</span><span class="amt dim" style="width:110px;text-align:right">${fmtI(v)}</span></div>`).join('')}</div>`
+    : '<div class="empty">Sem ativos cadastrados.</div>';
 
-  // tabela de ativos (ATIVO | VALOR | RENT.), como no mockup
+  // tabela de ativos: Ativo | Classe | Valor | Rent.
   invList.innerHTML = list.length
-    ? `<div class="thead"><span style="flex:1">Ativo</span><span style="width:120px;text-align:right">Valor</span><span style="width:80px;text-align:right">Rent.</span><span style="width:110px"></span></div>`
+    ? `<div class="tgrid ivg thd"><span>Ativo</span><span>Classe</span><span class="r">Valor</span><span class="r">Rent.</span><span></span></div>`
     + list.map(i=>{
       const c = invCost(i), v = invCur(i), p = c ? (v-c)/c*100 : 0;
       let title, sub;
@@ -3202,14 +3505,15 @@ function renderInv(){
       }
       else if(i.kind==='cripto'){ title = i.symbol; sub = i.qty+' un · médio '+fmt(i.avgPrice); }
       else { title = i.name; sub = 'Atualização manual'; }
-      return `<div class="trow">
-        <div style="flex:1;min-width:0"><div class="t1">${esc(title)}</div><div class="t2">${esc(sub)}</div></div>
-        <span class="amt" style="width:120px;text-align:right">${fmt(v)}</span>
-        <span class="amt ${p>=0?'pos':'neg'}" style="width:80px;text-align:right;font-size:.82rem">${p>=0?'+':'−'}${Math.abs(p).toFixed(1).replace('.',',')}%</span>
-        <span style="width:110px;display:flex;gap:2px;justify-content:flex-end">
-          <button class="btn sm ghost" onclick="openInvDialog('${i.id}')" title="Editar">✎</button>
-          ${i.kind==='manual'?`<button class="btn sm ghost" onclick="editManual('${i.id}')" title="Atualizar só o valor atual">R$</button>`:''}
-          <button class="btn danger" onclick="delInv('${i.id}')" title="Excluir">✕</button>
+      return `<div class="tgrid ivg tbd">
+        <span class="c-n"><span class="t1" title="${esc(title)}">${esc(title)}</span><span class="t2" title="${esc(sub)}">${esc(sub)}</span></span>
+        <span class="c-k mut">${KIND_META[i.kind]?KIND_META[i.kind][0]:''}</span>
+        <span class="c-v r amt">${fmtN(v)}</span>
+        <span class="c-ch r amt ${p>=0?'pos':'neg'}">${p>=0?'+':'−'}${Math.abs(p).toFixed(1).replace('.',',')}%</span>
+        <span class="c-a acts">
+          <button class="xb" onclick="openInvDialog('${i.id}')" title="Editar" aria-label="Editar ativo">✎</button>
+          ${i.kind==='manual'?`<button class="xb" onclick="editManual('${i.id}')" title="Atualizar só o valor atual" aria-label="Atualizar valor">R$</button>`:''}
+          <button class="xb" onclick="delInv('${i.id}')" title="Excluir" aria-label="Excluir ativo">✕</button>
         </span>
       </div>`;
     }).join('')
@@ -3355,15 +3659,16 @@ function renderDebtStrategy(){
 }
 function renderNW(){
   const t = nwTotals();
-  nwAtivos.textContent = fmt(t.ativos);
-  nwPassivos.textContent = fmt(t.debts);
-  nwNet.textContent = fmt(t.net);
+  nwAtivos.textContent = fmtN(t.ativos);
+  nwPassivos.textContent = fmtN(t.debts);
+  nwNet.innerHTML = bigMoney(t.net);
   // variação vs o snapshot do mês anterior (se existir)
   const prev = db.nwHistory[prevYM(nowYM())];
   if(prev && prev.net!==undefined){
     const d = t.net - prev.net;
     const pct = prev.net ? Math.abs(d/prev.net*100).toFixed(1).replace('.',',') : null;
-    nwDelta.textContent = (d>=0?'+ ':'− ')+fmt(Math.abs(d))+(pct?' ('+pct+'%)':'')+' no mês';
+    nwDelta.textContent = (d>=0?'+ ':'− ')+fmtN(Math.abs(d))+(pct?' ('+pct+'%)':'')+' no mês';
+    nwDelta.className = d>=0 ? 'pos' : 'neg';
   } else nwDelta.textContent = '';
 
   const dotRow = (color, name, sub, amtHtml, actions='') => `
@@ -4780,76 +5085,77 @@ function importJSON(input){
 
 // ===== render =====
 function renderAll(){
-  document.getElementById('monthLabel').textContent = monthName(viewYM);
+  document.getElementById('monthLabel').textContent = monthName(viewYM).replace(' de ',' ');
+  renderAvatar();
   renderDash(); renderAgent(); renderTx(); renderBudgets(); renderSink(); renderRec(); renderInv(); renderNW(); renderPlan(); renderAccs(); renderNews();
+  renderSubNav();
 }
 
 function renderDash(){
   // "Saldo disponível" é o dinheiro que você TEM — só contas, sem cartão. Somar o cartão aqui
   // subtraía a fatura em aberto do saldo, e o número deixava de bater com o extrato do banco.
   // A fatura não some: aparece logo abaixo como compromisso, e no Patrimônio como dívida.
-  const total = db.accounts.filter(a=>a.type!=='cartao').reduce((s,a)=>s+accBalance(a),0);
+  const contas = db.accounts.filter(a=>a.type!=='cartao');
+  const total = contas.reduce((s,a)=>s+accBalance(a),0);
   const fatura = db.accounts.filter(a=>a.type==='cartao')
     .reduce((s,a)=>s+Math.max(0, -accBalance(a)), 0);
   const {inc,exp} = monthTotals(viewYM);
-  dTotal.textContent = fmt(total);
-  dTotal.className = 'val ' + (total<0?'neg':'');
-  dInc.textContent = fmt(inc);
-  dExp.textContent = fmt(exp);
-  dNet.textContent = fmt(inc-exp);
-  dNet.className = 'val ' + (inc-exp>=0?'pos':'neg');
-  const invTot = db.investments.reduce((s,i)=>s+invCur(i),0);
-  dInvCard.textContent = fmt(invTot);
-  dInvCard.parentElement.style.display = db.investments.length ? '' : 'none';
-
-  // previsão de saldo (6 meses)
-  const fc = computeForecast();
-  const w=640, h=130, pad=14;
-  const p = forecastPath(fc.pts, w, h, pad);
-  const lastLabel = monthName(fc.labels[fc.labels.length-1]).split(' ')[0];
-  // a linha conta a mesma história do número: verde se o saldo sobe, vermelho se cai
-  const fcCor = fc.pts[fc.pts.length-1] >= fc.pts[0] ? 'var(--green)' : 'var(--red)';
-  dForecastChart.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:120px;display:block">
-      <defs><linearGradient id="fcGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${fcCor}" stop-opacity=".16"></stop>
-        <stop offset="1" stop-color="${fcCor}" stop-opacity="0"></stop>
-      </linearGradient></defs>
-      <path d="${p.area}" fill="url(#fcGrad)"></path>
-      <path d="${p.line}" fill="none" stroke="${fcCor}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></path>
-    </svg>
-    <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:.68rem;color:var(--dim);font-family:'IBM Plex Mono',monospace">
-      ${fc.labels.map(ym=>`<span>${monthName(ym).split(' ')[0].slice(0,3)}</span>`).join('')}
-    </div>`;
-  const projFinal = fc.pts[fc.pts.length-1];
-  dForecastSummary.innerHTML = `<strong class="${projFinal>=fc.pts[0]?'pos':'neg'}">${fmt(projFinal)}</strong> projetado para ${lastLabel} se mantiver o ritmo atual.`;
-
-  // subtítulos dos cards (padrão do design)
+  dTotalLbl.textContent = 'Disponível '+(contas.length===1?'na conta':'nas '+contas.length+' contas');
+  dTotal.innerHTML = bigMoney(total);
+  dTotal.classList.toggle('neg', total<0);
+  const net = nwTotals().net;
+  dFlow.innerHTML = `<span class="pos amt">+ ${fmtI(inc)} entrou</span><span class="amt">− ${fmtI(exp)} saiu</span>`
+    + `<span class="amt">patrimônio ${fmtI(net)}</span>`;
   // o saldo mostra só o que você tem; o que ainda deve sair (fatura do cartão e contas fixas
-  // previstas) vem aqui embaixo, senão o número de cima engana
+  // previstas) vem logo embaixo, senão o número de cima engana
   const pf = pendingFixed(nowYM());
   const compromissos = [];
   if(fatura) compromissos.push(fmt(fatura)+' de fatura');
   if(pf.desp) compromissos.push(fmt(pf.desp)+' em fixas');
-  const nConta = db.accounts.filter(a=>a.type!=='cartao').length;
-  dTotalSub.textContent = compromissos.length
-    ? '− '+compromissos.join(' + ')+' a pagar'
-    : 'em '+nConta+' conta'+(nConta===1?'':'s');
-  const ant = monthTotals(prevYM(viewYM));
-  const mesAnt = monthName(prevYM(viewYM)).split(' ')[0].toLowerCase();
-  const cmpSub = (cur, prev, goodWhenUp) => {
-    if(prev<=0) return '';
-    const d = (cur-prev)/prev*100;
-    if(Math.abs(d)<0.5) return '<span class="sub">igual a '+mesAnt+'</span>';
-    const good = goodWhenUp ? d>0 : d<0;
-    return `<span class="cmp" style="color:${good?'var(--green)':'var(--red)'}">${d<0?'▾':'▴'} ${Math.abs(d).toFixed(1).replace('.',',')}% vs ${mesAnt}</span>`;
-  };
-  dIncSub.innerHTML = cmpSub(inc, ant.inc, true);
-  dExpSub.innerHTML = cmpSub(exp, ant.exp, false);
-  const sr = inc>0 ? Math.max(0,(inc-exp)/inc*100) : 0;
-  dNetSub.innerHTML = inc>0 ? `<span class="sub">${sr.toFixed(1).replace('.',',')}% poupado no mês</span>` : '';
+  dTotalSub.textContent = compromissos.length ? 'A pagar: '+compromissos.join(' + ') : '';
 
-  // donut compacto (empilhado, top 4 categorias) — cabe numa coluna estreita
+  // previsão de saldo (6 meses) em barras com o valor de cada mês
+  const fc = computeForecast();
+  const grande = Math.max(...fc.pts.map(v=>Math.abs(v))) >= 10000;
+  const lbl = v => grande ? (v/1000).toFixed(1).replace('.',',')+' mil' : fmtI(v);
+  const fmax = Math.max(1, ...fc.pts.map(v=>Math.max(0,v))) * 1.08;
+  dFcEnd.textContent = monthName(fc.labels[fc.labels.length-1]).split(' ')[0].toLowerCase();
+  dForecastChart.innerHTML = `<div class="fbars">${fc.pts.map((v,i)=>`
+      <div class="fb"><span class="fv amt ${v<0?'neg':''}">${lbl(v)}</span>
+        <div class="fr ${i===0?'real':'proj'}" style="height:${(Math.max(0,v)/fmax*82).toFixed(1)}%"></div></div>`).join('')}</div>
+    <div class="fmonths">${fc.labels.map(ym=>`<span>${monthName(ym).split(' ')[0].slice(0,3).toLowerCase()}</span>`).join('')}</div>`;
+  const projFinal = fc.pts[fc.pts.length-1];
+  const lastLabel = monthName(fc.labels[fc.labels.length-1]).split(' ')[0].toLowerCase();
+  dForecastSummary.innerHTML = `<b class="${projFinal>=fc.pts[0]?'pos':'neg'}">${fmt(projFinal)}</b> em ${lastLabel} se mantiver o ritmo atual. `
+    + `Considera as contas fixas e a média de gastos variáveis dos últimos 3 meses.`;
+
+  // ritmo do orçamento: quanto já foi × onde deveria estar hoje
+  const cats = Object.keys(db.budgets||{});
+  const pc = paceInfo(viewYM);
+  if(cats.length){
+    const sp = spentByCat(viewYM);
+    const lim = cats.reduce((s,c)=>s+db.budgets[c],0), used = cats.reduce((s,c)=>s+(sp[c]||0),0);
+    dPaceDay.textContent = pc.day===0 ? 'mês futuro' : pc.day===pc.days && viewYM<nowYM() ? 'mês fechado' : 'dia '+pc.day+' de '+pc.days;
+    const sobra = lim-used;
+    dPaceSub.innerHTML = sobra>=0
+      ? `Sobram <b class="amt" style="color:var(--text)">${fmt(sobra)}</b>`+(pc.day&&viewYM===nowYM()?` · ${fmt(sobra/pc.rem)}/dia`:'')
+      : `<span class="neg">Passou <b class="amt">${fmt(-sobra)}</b> do orçamento</span>`;
+    dPaceSub.style.display = '';
+  } else { dPaceDay.textContent = ''; dPaceSub.style.display = 'none'; }
+  dBudgets.innerHTML = renderBudgetRows() || '<div class="empty">Defina limites na aba Orçamento.</div>';
+
+  // vence em breve (fixas ainda não pagas do mês)
+  const pend = db.recurring.filter(r=>!isPaid(r.id,viewYM) && r.type!=='receita').sort((a,b)=>a.day-b.day);
+  dUpcoming.innerHTML = pend.length
+    ? pend.slice(0,5).map(r=>`<div class="upr"><span class="dd">dia ${String(r.day).padStart(2,'0')}</span><span class="nm">${esc(r.name)}</span><span class="amt">${fmtN(r.amount)}</span></div>`).join('')
+      + (pend.length>5 ? `<div class="kicker" style="font-size:12px;padding-top:8px">e mais ${pend.length-5}</div>` : '')
+    : '<div class="empty">Tudo pago neste mês.</div>';
+
+  // últimos lançamentos do mês
+  const recentes = monthTx(viewYM).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  dRecent.innerHTML = recentes.length ? txHeadHTML() + recentes.map(txRowHTML).join('') : '<div class="empty">Nenhum lançamento neste mês.</div>';
+
+  // donut compacto (top 4 categorias)
   const byCat = spentByCat(viewYM);
   const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   if(!entries.length){ dDonut.innerHTML = '<div class="empty" style="width:100%">Sem despesas neste mês.</div>'; }
@@ -4867,20 +5173,18 @@ function renderDash(){
     const top = entries.slice(0,4);
     const outros = entries.slice(4).reduce((s,e)=>s+e[1],0);
     dDonut.innerHTML = `
-      <div style="display:flex;justify-content:center;margin-bottom:10px">
-        <svg viewBox="0 0 42 42" style="width:104px">${segs}
-          <text x="21" y="20" text-anchor="middle" style="font-size:${centerFont}px;font-weight:700" fill="currentColor">${totCompact}</text>
-          <text x="21" y="25" text-anchor="middle" style="font-size:2.6px" fill="var(--muted)">total</text></svg>
-      </div>
-      <div>` +
+      <div style="display:flex;justify-content:center"><svg viewBox="0 0 42 42" style="width:104px">${segs}
+        <text x="21" y="20" text-anchor="middle" style="font-size:${centerFont}px;font-weight:600" fill="currentColor">${totCompact}</text>
+        <text x="21" y="25" text-anchor="middle" style="font-size:2.6px" fill="var(--muted)">total</text></svg></div>
+      <div class="legend">` +
       top.map(([c,v])=>`<div style="display:flex;align-items:center;gap:8px;padding:4px 0">
-        <span class="dot" style="width:8px;height:8px;background:${catColor(c)}"></span>
-        <span style="flex:1;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span>
-        <span class="amt" style="font-size:.78rem;color:var(--muted)">${(v/tot*100).toFixed(0)}%</span></div>`).join('')
+        <span class="sw" style="background:${catColor(c)};margin:0"></span>
+        <span style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span>
+        <span class="amt" style="font-size:12.5px;color:var(--muted)">${(v/tot*100).toFixed(0)}%</span></div>`).join('')
       + (outros>0.005?`<div style="display:flex;align-items:center;gap:8px;padding:4px 0">
-        <span class="dot" style="width:8px;height:8px;background:var(--dim)"></span>
-        <span style="flex:1;font-size:.82rem" class="muted">Outras</span>
-        <span class="amt" style="font-size:.78rem;color:var(--muted)">${(outros/tot*100).toFixed(0)}%</span></div>`:'')
+        <span class="sw" style="background:var(--dim);margin:0"></span>
+        <span style="flex:1;font-size:13px" class="muted">Outras</span>
+        <span class="amt" style="font-size:12.5px;color:var(--muted)">${(outros/tot*100).toFixed(0)}%</span></div>`:'')
       + '</div>';
   }
 
@@ -4899,29 +5203,30 @@ function renderDash(){
         <div class="bcol"><span class="blabel">${d.exp?fmtK(d.exp):''}</span>
           <div class="b" title="Despesas ${fmt(d.exp)}" style="height:${(d.exp/max*100).toFixed(1)}%;background:var(--red)"></div></div>
       </div>
-      <div class="ml" style="font-weight:700;color:${ix===data.length-1?'var(--text)':'var(--muted)'}">${new Date(+d.ym.slice(0,4), +d.ym.slice(5)-1, 1).toLocaleDateString('pt-BR',{month:'short'})}</div>
+      <div class="ml" style="font-weight:600;color:${ix===data.length-1?'var(--text)':'var(--dim)'}">${new Date(+d.ym.slice(0,4), +d.ym.slice(5)-1, 1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</div>
     </div>`).join('');
-
-  // próximas contas (compacto: dia + nome + valor)
-  const pend = db.recurring.map(r=>({r, s:recStatus(r,viewYM)})).filter(x=>!isPaid(x.r.id,viewYM)).sort((a,b)=>a.r.day-b.r.day);
-  dUpcoming.innerHTML = pend.length ? pend.slice(0,5).map(({r,s})=>`
-    <div class="row" style="padding:8px 0">
-      <div style="width:30px;height:30px;border-radius:9px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-        <b style="font-size:13px;line-height:1;font-variant-numeric:tabular-nums">${String(r.day).padStart(2,'0')}</b></div>
-      <div class="grow"><div class="t1" style="font-size:.85rem">${esc(r.name)}</div></div>
-      <span class="amt ${r.type==='receita'?'pos':''}" style="font-size:.82rem">${r.type==='receita'?'+ ':''}${fmt(r.amount)}</span>
-    </div>`).join('')
-      + (()=>{ const pf=pendingFixed(viewYM); return pf.desp
-          ? `<div class="row" style="padding:8px 0 0;border-top:1px solid var(--line);margin-top:4px">
-               <div class="grow"><div class="t2">Previsto, ainda não saiu do saldo</div></div>
-               <span class="amt" style="font-size:.82rem">${fmt(pf.desp)}</span></div>`
-          : ''; })()
-    : '<div class="empty">Tudo conciliado neste mês</div>';
-
-  // orçamentos resumo
-  dBudgets.innerHTML = renderBudgetRows() || '<div class="empty">Defina limites na aba Orçamento.</div>';
 }
 
+// ===== lançamentos: tabela no computador, lista com iniciais no celular (mesmo HTML) =====
+function txHeadHTML(){
+  return '<div class="tgrid txg thd"><span>Data</span><span>Descrição</span><span>Categoria</span><span>Conta</span><span class="r">Valor</span></div>';
+}
+function txRowHTML(t){
+  const sign = t.type==='receita'?'+':t.type==='despesa'?'−':'';
+  const cls = t.type==='receita'?'pos':t.type==='transf'?'mut':'';
+  const acc = t.type==='transf' ? accName(t.acc)+' → '+accName(t.toAcc) : accName(t.acc);
+  const cat = t.type==='transf' ? 'Transferência' : t.cat;
+  const d = new Date(t.date+'T12:00:00');
+  const dt = d.getDate()+' '+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')
+    + (t.date.slice(0,4)!==String(new Date().getFullYear()) ? ' '+t.date.slice(2,4) : '');
+  return `<div class="tgrid txg tbd tap" role="button" tabindex="0" onclick="openTxDialog('${t.id}')" onkeydown="if(event.key==='Enter')openTxDialog('${t.id}')">
+    <span class="c-ini">${t.stream?streamIcon(t.stream):`<i class="ini">${esc(iniciais(t.desc||cat))}</i>`}</span>
+    <span class="c-dt mut">${dt}</span>
+    <span class="c-desc"><span class="t1">${esc(t.desc)||esc(cat)}</span><span class="t2">${esc(cat)} · ${esc(acc)}</span></span>
+    <span class="c-cat mut">${esc(cat)}</span>
+    <span class="c-acc mut">${esc(acc)}</span>
+    <span class="r amt ${cls}">${sign} ${fmtN(t.amount)}</span></div>`;
+}
 function renderTx(){
   // lê a seleção ANTES de reconstruir os <option>: montar o innerHTML zera o value,
   // então guardar depois descartava justamente a categoria que o usuário acabou de escolher
@@ -4930,88 +5235,105 @@ function renderTx(){
   fillAccSelect(fAcc, true);
   if([...fCat.options].some(o=>o.value===prevCat)) fCat.value = prevCat;
   if([...fAcc.options].some(o=>o.value===prevAcc)) fAcc.value = prevAcc;
+  document.querySelectorAll('#txTypes button').forEach(b=>b.classList.toggle('on', b.dataset.t===txFiltro));
 
   const q = (fSearch.value||'').toLowerCase();
   // com texto na busca, procura em TODOS os meses — ninguém lembra em que mês foi a compra
   const buscaGeral = !!q;
   let list = buscaGeral ? db.transactions.slice() : monthTx(viewYM);
+  if(txFiltro==='cartao'){
+    const cards = new Set(db.accounts.filter(a=>a.type==='cartao').map(a=>a.id));
+    list = list.filter(t=>cards.has(t.acc) || cards.has(t.toAcc));
+  } else if(txFiltro) list = list.filter(t=>t.type===txFiltro);
   if(fCat.value) list = list.filter(t=>t.cat===fCat.value);
   if(fAcc.value) list = list.filter(t=>t.acc===fAcc.value || t.toAcc===fAcc.value);
   if(q) list = list.filter(t=>(t.desc+' '+t.cat).toLowerCase().includes(q));
   list.sort((a,b)=>b.date.localeCompare(a.date));
   const totalAchado = list.length;
+  let inc=0, exp=0;
+  for(const t of list){ if(t.type==='receita') inc+=t.amount; else if(t.type==='despesa') exp+=t.amount; }
   if(buscaGeral) list = list.slice(0, 200);
 
-  // agrupado por dia, no estilo do mockup ("HOJE · 21 JUL" / "ONTEM · 20 JUL")
   const hoje = todayISO(), ontem = isoAdd(hoje, -1); // isoAdd usa meio-dia: não escorrega de fuso
   const dayLabel = iso => {
     const d = new Date(iso+'T12:00:00');
     let dm = d.getDate()+' '+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
     if(buscaGeral && iso.slice(0,4)!==hoje.slice(0,4)) dm += ' '+iso.slice(0,4);
-    if(iso===hoje) return 'Hoje · '+dm;
-    if(iso===ontem) return 'Ontem · '+dm;
-    return d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+' · '+dm;
+    if(iso===hoje) return 'Hoje, '+dm;
+    if(iso===ontem) return 'Ontem, '+dm;
+    const wd = d.toLocaleDateString('pt-BR',{weekday:'long'}).split('-')[0];
+    return wd.charAt(0).toUpperCase()+wd.slice(1)+', '+dm;
   };
-  const groups = [];
+  const mes = monthName(viewYM).split(' ')[0].toLowerCase();
+  const res = inc-exp;
+  const resTxt = (res>=0?'+ ':'− ')+fmtN(Math.abs(res));
+  const topo = `<div class="sumbar only-mob-flex"><span>${buscaGeral ? totalAchado+' resultado'+(totalAchado===1?'':'s')+' em todos os meses' : totalAchado+' lançamento'+(totalAchado===1?'':'s')+' em '+mes}</span><span>${buscaGeral?'resultado':'saldo do mês'} <b>${resTxt}</b></span></div>`
+    + (buscaGeral && totalAchado>200 ? '<div class="kicker" style="margin:-8px 0 12px">Mostrando os 200 mais recentes.</div>' : '');
+  if(!list.length){ txList.innerHTML = topo + `<div class="empty">${buscaGeral?'Nada encontrado para essa busca.':'Nenhum lançamento neste mês.'}</div>`; return; }
+  let html = topo + txHeadHTML(), dia = '';
   for(const t of list){
-    if(!groups.length || groups[groups.length-1].date!==t.date) groups.push({date:t.date, items:[]});
-    groups[groups.length-1].items.push(t);
+    if(t.date!==dia){
+      dia = t.date;
+      let di=0, de=0;
+      for(const x of list) if(x.date===dia){ if(x.type==='receita') di+=x.amount; else if(x.type==='despesa') de+=x.amount; }
+      const dt = di-de;
+      html += `<div class="dayhd"><span>${dayLabel(dia)}</span><span>${dt>=0?'+ ':'− '}${fmtN(Math.abs(dt))}</span></div>`;
+    }
+    html += txRowHTML(t);
   }
-  const avisoBusca = buscaGeral
-    ? `<div class="muted" style="font-size:.8rem;margin:0 2px 10px">${totalAchado} resultado${totalAchado===1?'':'s'} em todos os meses${totalAchado>200?' — mostrando os 200 mais recentes':''}</div>` : '';
-  txList.innerHTML = avisoBusca + (groups.length ? groups.map(g=>
-    `<div class="dayhead">${dayLabel(g.date)}</div>
-     <div class="daygroup">` + g.items.map(t=>{
-      const sign = t.type==='receita'?'+':t.type==='despesa'?'−':'';
-      const cls = t.type==='receita'?'pos':t.type==='despesa'?'neg':'muted';
-      const accTxt = t.type==='transf' ? accName(t.acc)+' → '+accName(t.toAcc) : accName(t.acc);
-      // a linha inteira abre a edição; excluir fica lá dentro. Os dois botõezinhos lado a
-      // lado em cada linha eram alvo pequeno demais no celular — fácil apagar sem querer.
-      const cor = t.type==='transf' ? '#4468A8' : catColor(t.cat);
-      return `<div class="row tap" role="button" tabindex="0" onclick="openTxDialog('${t.id}')" onkeydown="if(event.key==='Enter')openTxDialog('${t.id}')">${t.stream?streamIcon(t.stream):`<div class="txic" style="background:${cor}1F;color:${cor}">${catIcon(t.type==='transf'?'Transferência':t.cat)}</div>`}
-        <div class="grow"><div class="t1">${esc(t.desc)||esc(t.cat)}</div>
-        <div class="t2">${t.type==='transf'?'Transferência':esc(t.cat)} · ${esc(accTxt)}</div></div>
-        <span class="amt ${cls}">${sign} ${fmt(t.amount)}</span></div>`;
-    }).join('') + '</div>'
-  ).join('') : `<div class="empty">${buscaGeral?'Nada encontrado para essa busca.':'Nenhum lançamento neste mês.'}</div>`);
+  html += `<div class="txfoot only-web"><span>Entradas <b class="pos">${fmtN(inc)}</b></span><span>Saídas <b>${fmtN(exp)}</b></span><span>Resultado <b>${resTxt}</b></span></div>`;
+  txList.innerHTML = html;
 }
 
-// linhas compactas do dashboard (nome + % à direita + barra), no estilo do mockup
+// linhas do "Ritmo do orçamento" no Início: barra com a marca de onde deveria estar hoje
+function budgetCor(used, lim, frac){
+  const p = lim ? used/lim : 0;
+  return p>=1 || (frac>0 && p > frac+0.05) ? 'var(--red)' : 'var(--forest)';
+}
 function renderBudgetRows(){
   const spent = spentByCat(viewYM);
   const cats = Object.keys(db.budgets).sort();
   if(!cats.length) return '';
+  const pc = paceInfo(viewYM);
   return cats.map(c=>{
     const lim = db.budgets[c], used = spent[c]||0, pct = Math.min(100, used/lim*100);
-    const color = pct>=100?'var(--red)':pct>=80?'var(--amber)':catColor(c);
-    return `<div style="padding:8px 0">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-        <span style="font-size:.85rem;font-weight:500">${esc(c)}</span>
-        <span class="amt" style="font-size:.78rem;color:var(--muted)">${pct.toFixed(0)}%</span>
-      </div>
-      <div class="bar"><i style="width:${pct}%;background:${color}"></i></div>
+    return `<div class="brow">
+      <div class="bhd"><span>${esc(c)}</span><span class="amt mut">${fmtI(used)} / ${fmtI(lim)}</span></div>
+      <div class="ptrack"><i style="width:${pct.toFixed(1)}%;background:${budgetCor(used,lim,pc.frac)}"></i>${pc.day?`<u style="left:${(pc.frac*100).toFixed(1)}%"></u>`:''}</div>
     </div>`;
   }).join('');
 }
-// grade de cards da aba Orçamento (ponto colorido + nome + gasto/limite + barra), como no mockup
+// aba Orçamento: total do mês + tabela Categoria | Uso | Gasto/limite | Pode gastar
 function renderBudgets(){
   fillCatSelect(bCat, CATS_D);
   const spent = spentByCat(viewYM);
   const cats = Object.keys(db.budgets).sort();
-  budgetList.innerHTML = cats.length ? cats.map(c=>{
-    const lim = db.budgets[c], used = spent[c]||0, pct = Math.min(100, used/lim*100);
-    const color = pct>=100?'var(--red)':pct>=80?'var(--amber)':catColor(c);
-    return `<div class="panel" style="margin-bottom:0">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
-        <div style="display:flex;align-items:center;gap:9px"><span style="width:11px;height:11px;border-radius:3px;background:${catColor(c)}"></span><b style="font-size:.95rem">${esc(c)}</b></div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="amt" style="font-size:.82rem;color:var(--muted)">${fmt(used).replace('R$ ','')} / ${fmt(lim).replace('R$ ','')}</span>
-          <button class="btn danger" onclick="delBudget('${esc(c)}')" title="Remover">✕</button>
-        </div>
-      </div>
-      <div class="bar" style="height:9px"><i style="width:${pct}%;background:${color}"></i></div>
-    </div>`;
-  }).join('') : '<div class="empty" style="grid-column:1/-1">Nenhum limite definido. Comece pelas categorias em que você mais gasta.</div>';
+  const pc = paceInfo(viewYM);
+  const lim = cats.reduce((s,c)=>s+db.budgets[c],0), used = cats.reduce((s,c)=>s+(spent[c]||0),0);
+  bSpent.textContent = fmtI(used);
+  bOf.textContent = cats.length ? 'de '+fmtI(lim)+' · '+Math.round(used/lim*100)+'%' : '';
+  bNote.innerHTML = cats.length && pc.day
+    ? `<span class="paceglyph"></span>A marca mostra onde o gasto deveria estar ${viewYM===nowYM()?'no dia '+pc.day:'no fim do mês'}.`
+    : cats.length ? '' : 'Gasto do mês. Defina limites por categoria para acompanhar o ritmo.';
+  budgetList.innerHTML = cats.length
+    ? `<div class="tgrid bgg thd"><span>Categoria</span><span>Uso</span><span class="r">Gasto / limite</span><span class="r">Pode gastar</span><span></span></div>`
+    + cats.map(c=>{
+      const l = db.budgets[c], u = spent[c]||0, pct = Math.min(100, u/l*100);
+      const cor = budgetCor(u, l, pc.frac);
+      const resta = l-u;
+      const pd = resta<0 ? 'estourou '+fmt(-resta)
+        : viewYM===nowYM() ? fmt(resta/pc.rem)+'/dia'
+        : viewYM>nowYM() ? fmt(resta) : 'sobrou '+fmt(resta);
+      const alerta = cor==='var(--red)';
+      return `<div class="tgrid bgg tbd">
+        <span class="c-n" style="font-weight:500">${esc(c)}</span>
+        <span class="c-bar"><span class="ptrack" style="display:block"><i style="width:${pct.toFixed(1)}%;background:${cor}"></i>${pc.day?`<u style="left:${(pc.frac*100).toFixed(1)}%"></u>`:''}</span></span>
+        <span class="c-sl r mut amt">${fmtI(u)} / ${fmtI(l)}</span>
+        <span class="c-pd r amt" style="color:${alerta?'var(--red)':'var(--muted)'}">${alerta&&resta>=0?'<span class="om">acima do ritmo — </span>':''}${pd}</span>
+        <span class="c-x"><button class="xb" onclick="delBudget('${esc(c)}')" title="Remover limite" aria-label="Remover limite">✕</button></span>
+      </div>`;
+    }).join('')
+    : '<div class="empty">Nenhum limite definido. Comece pelas categorias em que você mais gasta.</div>';
 }
 
 function renderRec(){
@@ -5024,35 +5346,68 @@ function renderRec(){
   const totD = list.filter(r=>r.type!=='receita').reduce((s,r)=>s+r.amount,0);
   const totR = list.filter(r=>r.type==='receita').reduce((s,r)=>s+r.amount,0);
   const pend = pendingFixed(viewYM);
-  // tabela no estilo do mockup: CONTA | VENCIMENTO | VALOR | STATUS (+ ações nossas)
+  const renda = totR || monthTotals(viewYM).inc;
+  recTot.innerHTML = bigMoney(totD);
+  recSub.textContent = (renda>0 ? Math.round(totD/renda*100)+'% da renda · ' : '') + (pend.desp ? fmt(pend.desp)+' a pagar' : 'nada a pagar');
+
+  const [y,m] = viewYM.split('-').map(Number);
+  const dias = new Date(y, m, 0).getDate();
+  const diaDe = r => Math.min(r.day, dias);
+  const hojeD = viewYM===nowYM() ? new Date().getDate() : 0;
+  const porDia = {};
+  for(const r of list) (porDia[diaDe(r)] = porDia[diaDe(r)] || []).push(r);
+
+  // calendário do mês (computador)
+  const ini = new Date(y, m-1, 1).getDay();
+  const celulas = Math.ceil((ini+dias)/7)*7;
+  let cal = '<div class="calhd"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div><div class="calg">';
+  for(let i=0;i<celulas;i++){
+    const d = i-ini+1, ok = d>=1 && d<=dias;
+    cal += `<div class="calc ${!ok?'off':''} ${d===hojeD?'today':''}">${ok?`<div class="d">${d}</div>`:''}`
+      + (ok ? (porDia[d]||[]).map(r=>{
+          const pago = isPaid(r.id, viewYM);
+          return `<div class="it ${pago?'paid':r.type==='receita'?'in':''}" onclick="openRecDialog('${r.id}')" title="${esc(r.name)} · ${fmt(r.amount)}">${esc(r.name)} · ${fmtN(r.amount)}</div>`;
+        }).join('') : '')
+      + '</div>';
+  }
+  recCal.innerHTML = list.length ? cal+'</div>' : '';
+
+  // faixa de 14 dias (celular)
+  let st = hojeD ? Math.max(1, hojeD-3) : 1;
+  st = Math.max(1, Math.min(st, dias-13));
+  let strip = '';
+  for(let d=st; d<=Math.min(dias, st+13); d++){
+    const due = (porDia[d]||[]).some(r=>!isPaid(r.id, viewYM));
+    strip += `<div class="${d===hojeD?'today':''}">${d}<i class="${due?'due':''}"></i></div>`;
+  }
+  recStrip.innerHTML = list.length ? strip : '';
+
+  const row = r => {
+    const paid = isPaid(r.id, viewYM), rec = r.type==='receita';
+    const s = recStatus(r, viewYM), late = !paid && s.cls==='late';
+    const mtx = recMatchedTx(r.id, viewYM);
+    // quando a baixa veio de um lançamento real, mostra qual foi — dá pra conferir e desfazer
+    const origem = paid && mtx ? `<span class="t2">${rec?'recebido':'pago'} ${fmtDate(mtx.date)} · ${esc(mtx.desc||'sem descrição')}</span>` : '';
+    const stTxt = paid ? (rec?'recebida':'paga') : late ? 'atrasada' : (rec?'a receber':'a vencer');
+    return `<div class="fxg ${paid?'paid':'open'}">
+      <span class="dd">dia ${String(r.day).padStart(2,'0')}</span>
+      <span class="nm-c"><span class="nm" role="button" tabindex="0" onclick="openRecDialog('${r.id}')" onkeydown="if(event.key==='Enter')openRecDialog('${r.id}')" title="Editar">${esc(r.name)}</span>${origem}</span>
+      <span class="amt ${rec&&!paid?'pos':''}">${rec?'+ ':''}${fmtN(r.amount)}</span>
+      <span class="st ${late?'neg':''}">${stTxt}</span>
+      <span class="acts">${paid
+        ? `<button class="xb" onclick="unmatchRec('${r.id}','${viewYM}')" title="Marcar como não ${rec?'recebida':'paga'}" aria-label="Desfazer">↺</button>`
+        : `<button class="xb ok" onclick="payRec('${r.id}')" title="${rec?'Recebi':'Paguei'}" aria-label="${rec?'Recebi':'Paguei'}">✓</button>`}<button class="xb" onclick="delRec('${r.id}')" title="Excluir" aria-label="Excluir conta fixa">✕</button></span>
+    </div>`;
+  };
+  const abertas = list.filter(r=>!isPaid(r.id, viewYM)), pagas = list.filter(r=>isPaid(r.id, viewYM));
   recList.innerHTML = list.length
-    ? `<div class="thead"><span style="flex:1">Conta</span><span style="width:100px">Vencimento</span><span style="width:130px;text-align:right">Valor</span><span style="width:100px;text-align:center">Status</span><span style="width:165px"></span></div>`
-    + list.map(r=>{
-      const s = recStatus(r, viewYM);
-      const paid = isPaid(r.id, viewYM);
-      const rec = r.type==='receita';
-      const mtx = recMatchedTx(r.id, viewYM);
-      // quando a baixa veio de um lançamento real, mostra qual foi — dá pra conferir e desfazer
-      const origem = paid && mtx
-        ? `<div class="t2" style="color:var(--green)">${rec?'recebido':'pago'} ${fmtDate(mtx.date)} · ${esc(mtx.desc||'sem descrição')}</div>`
-        : '';
-      return `<div class="trow">
-        <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0">${r.stream?streamIcon(r.stream):''}<div style="min-width:0"><div class="t1">${esc(r.name)}</div><div class="t2">${esc(r.cat)}</div>${origem}</div></div>
-        <span style="width:100px;font-size:.85rem;color:var(--muted)">dia ${String(r.day).padStart(2,'0')}</span>
-        <span class="amt ${rec?'pos':''}" style="width:130px;text-align:right">${rec?'+ ':''}${fmt(r.amount)}</span>
-        <span style="width:100px;text-align:center"><span class="pill ${s.cls}">${s.txt}</span></span>
-        <span style="width:165px;display:flex;gap:4px;justify-content:flex-end">${paid
-          ? `<button class="btn sm" onclick="unmatchRec('${r.id}','${viewYM}')" title="Marcar como não ${rec?'recebida':'paga'} de novo">Desfazer</button>`
-          : `<button class="btn sm" onclick="payRec('${r.id}')">${rec?'Recebi':'Paguei'}</button>`}<button class="btn sm ghost" onclick="openRecDialog('${r.id}')" title="Editar" aria-label="Editar conta fixa">✎</button><button class="btn danger" onclick="delRec('${r.id}')" title="Excluir" aria-label="Excluir conta fixa">✕</button></span>
-      </div>`;
-    }).join('')
-    + `<div class="trow"><div style="flex:1"><b>Receitas fixas</b></div><span class="amt pos">+ ${fmt(totR)}</span></div>`
-    + `<div class="trow"><div style="flex:1"><b>Despesas fixas</b></div><span class="amt neg">− ${fmt(totD)}</span></div>`
-    + `<div class="trow"><div style="flex:1"><b>Sobra fixa do mês</b></div><span class="amt ${totR-totD>=0?'pos':'neg'}">${fmt(totR-totD)}</span></div>`
+    ? `<div class="only-web">${list.map(row).join('')}</div>`
+    + `<div class="only-mob">${abertas.length?'<div class="grphd">A vencer</div>'+abertas.map(row).join(''):''}${pagas.length?'<div class="grphd">Pagas</div>'+pagas.map(row).join(''):''}</div>`
+    + `<div class="fxsum"><span>Receitas fixas <b class="pos">+ ${fmtN(totR)}</b></span><span>Despesas fixas <b>− ${fmtN(totD)}</b></span><span>Sobra <b class="${totR-totD>=0?'pos':'neg'}">${totR-totD>=0?'+ ':'− '}${fmtN(Math.abs(totR-totD))}</b></span></div>`
     + (()=>{ const lg = legacyRecTx(); return lg.length
-      ? `<div class="trow" style="border:0"><div class="t2" style="flex:1;color:var(--red)"><b>${lg.length} lançamento(s)</b> criados automaticamente por contas fixas ainda estão no seu saldo e na lista de lançamentos.</div><button class="btn danger" onclick="limparLancFixas()">Apagar e deixar só como previsão</button></div>`
+      ? `<div class="banner danger" style="margin-top:12px"><span style="flex:1"><b>${lg.length} lançamento(s)</b> criados automaticamente por contas fixas ainda estão no seu saldo e na lista de lançamentos.</span><button class="btn" onclick="limparLancFixas()">Apagar e deixar só como previsão</button></div>`
       : ''; })()
-    + `<div class="trow" style="border:0"><div class="t2" style="flex:1">Contas fixas são <b>previsão</b>: não mexem no seu saldo. Quando o pagamento aparece no extrato (ou você importa/lança), o app reconhece sozinho e marca aqui.${pend.desp||pend.rec?` Ainda em aberto neste mês: <b>${fmt(pend.desp)}</b> a pagar${pend.rec?` e <b>${fmt(pend.rec)}</b> a receber`:''}.`:' Tudo deste mês já foi conciliado.'}</div></div>`
+    + `<p class="kicker" style="font-size:12px;margin-top:12px;line-height:1.5">Contas fixas são <b>previsão</b>: não mexem no seu saldo. Quando o pagamento aparece no extrato (ou você importa/lança), o app reconhece sozinho e marca aqui. Toque no nome para editar.${pend.desp||pend.rec?` Ainda em aberto neste mês: <b>${fmt(pend.desp)}</b> a pagar${pend.rec?` e <b>${fmt(pend.rec)}</b> a receber`:''}.`:''}</p>`
     : '<div class="empty">Cadastre salário, aluguel, luz, streaming... Elas ficam como previsão e o app marca como paga quando reconhecer o pagamento no seu extrato.</div>';
 }
 
