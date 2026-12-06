@@ -3523,19 +3523,26 @@ function renderInv(){
 
 // ===== patrimônio líquido =====
 function nwTotals(){
-  let cash=0, negs=0;
-  for(const a of db.accounts){ const b=accBalance(a); if(b>=0) cash+=b; else negs+=-b; }
+  let cash=0, negs=0, cardCredit=0;
+  for(const a of db.accounts){
+    const b = accBalance(a);
+    if(b<0) negs += -b;
+    else if(a.type==='cartao') cardCredit += b;
+    else cash += b;
+  }
   const invest = db.investments.reduce((s,i)=>s+invCur(i),0);
   const bens = db.assetsFixed.reduce((s,b)=>s+b.value,0);
   const debts = negs + db.debts.reduce((s,d)=>s+d.balance,0);
-  const ativos = cash+invest+bens;
-  return {cash, invest, bens, debts, ativos, net:ativos-debts};
+  const ativos = cash+cardCredit+invest+bens;
+  return {cash, cardCredit, invest, bens, debts, ativos, net:ativos-debts};
 }
 // grava/atualiza o snapshot do mês corrente; meses passados nunca são alterados
+// atalho do aviso de crédito no cartão: abre Lançamentos filtrado em Cartão
+function verCartao(){ goTab('tx'); txFiltro='cartao'; renderTx(); scrollTo(0,0); }
 function snapshotNW(){
   if(!db.nwHistory) return;
   const t = nwTotals();
-  db.nwHistory[nowYM()] = {cash:t.cash, invest:t.invest, bens:t.bens, debts:t.debts, net:t.net};
+  db.nwHistory[nowYM()] = {cash:t.cash+t.cardCredit, invest:t.invest, bens:t.bens, debts:t.debts, net:t.net};
 }
 function openAssetDialog(){ asName.value=''; asKind.value='imovel'; asValue.value=''; dlgAsset.showModal(); }
 function saveAssetF(e){
@@ -3678,7 +3685,11 @@ function renderNW(){
 
   const KIND_A = {imovel:['#1C6B52','Imóvel'], veiculo:['#E4A33A','Veículo'], outro:['#8A6BC4','Outro']};
   nwAssets.innerHTML =
-    dotRow('#2E9E8F', 'Contas', 'saldos positivos das contas e cartões', `<span class="amt">${fmt(t.cash)}</span>`)
+    dotRow('#2E9E8F', 'Contas', db.accounts.filter(a=>a.type!=='cartao' && accBalance(a)>=0).map(a=>esc(a.name)+' '+fmtN(accBalance(a))).join(' · ') || 'nenhuma conta com saldo', `<span class="amt">${fmt(t.cash)}</span>`)
+    + (t.cardCredit>0.005 ? dotRow('#B7791F', 'Saldo a favor no cartão',
+        db.accounts.filter(a=>a.type==='cartao' && accBalance(a)>0.005).map(a=>esc(a.name)+' '+fmtN(accBalance(a))).join(' · ')
+        + '<br><span style="color:var(--amber)">Pagamentos de fatura lançados passam das compras. Se o banco não mostra esse crédito, falta compra ou tem pagamento em dobro.</span>',
+        `<span class="amt">${fmt(t.cardCredit)}</span>`, `<button class="btn sm ghost" onclick="verCartao()">Ver lançamentos</button>`) : '')
     + dotRow('#4A73C4', 'Investimentos', 'valor atual da carteira', `<span class="amt">${fmt(t.invest)}</span>`)
     + (db.assetsFixed.length ? db.assetsFixed.map(b=>
         dotRow(KIND_A[b.kind][0], esc(b.name), KIND_A[b.kind][1], `<span class="amt">${fmt(b.value)}</span>`,
@@ -3690,7 +3701,7 @@ function renderNW(){
   const DEBT_COLORS = ['#C15442','#D98A3A','#B06BC4','#8A6BC4'];
   const negs = t.debts - db.debts.reduce((s,d)=>s+d.balance,0);
   nwDebts.innerHTML =
-    (negs>0.005 ? dotRow('#D98A3A', 'Cartões / faturas em aberto', 'saldos negativos de contas e cartões', `<span class="amt neg">− ${fmt(negs)}</span>`) : '')
+    (negs>0.005 ? dotRow('#D98A3A', 'Cartões / faturas em aberto', db.accounts.filter(a=>accBalance(a)<-0.005).map(a=>esc(a.name)+' '+fmtN(-accBalance(a))).join(' · '), `<span class="amt neg">− ${fmt(negs)}</span>`) : '')
     + (db.debts.length ? db.debts.map((d,ix)=>{
         const extra = [d.installment?('parcela '+fmt(d.installment)):null,
                        d.remaining?(d.remaining+'x restantes'):null,
