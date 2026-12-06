@@ -872,7 +872,7 @@
       <div>
         <div class="tdhd"><span>Devo<button class="lnk" onclick="openDebtDialog()">+ dívida</button></span><span class="amt neg" id="nwPassivos"></span></div>
         <div id="nwDebts"></div>
-        <p class="muted" style="font-size:.78rem;margin-top:10px">Cartão de crédito com fatura em aberto já entra automaticamente como passivo — não cadastre de novo aqui. Parcela, CET e parcelas restantes são opcionais, mas serão usados nos módulos de saúde financeira e gestão de dívidas.</p>
+        <p class="muted" style="font-size:.78rem;margin-top:10px">Cartão de crédito não entra no patrimônio. Parcela, CET e parcelas restantes são opcionais, mas serão usados nos módulos de saúde financeira e gestão de dívidas.</p>
       </div>
     </div>
     <div class="panel">
@@ -1553,7 +1553,7 @@ function monthVariableTotals(ym){
   return {inc, exp};
 }
 function computeForecast(){
-  const total = db.accounts.reduce((s,a)=>s+accBalance(a),0);
+  const total = db.accounts.filter(a=>a.type!=='cartao').reduce((s,a)=>s+accBalance(a),0);
   const fixedNet = db.recurring.reduce((s,r)=> s + (r.type==='receita' ? r.amount : -r.amount), 0);
   // Ancorada SEMPRE no mês atual, não em viewYM: o ponto de partida é o saldo de hoje, então
   // rotulá-lo com o mês que o usuário está navegando misturava "hoje" com um mês passado.
@@ -3525,10 +3525,9 @@ function renderInv(){
 function nwTotals(){
   let cash=0, negs=0, cardCredit=0;
   for(const a of db.accounts){
+    if(a.type==='cartao') continue;
     const b = accBalance(a);
-    if(b<0) negs += -b;
-    else if(a.type==='cartao') cardCredit += b;
-    else cash += b;
+    if(b<0) negs += -b; else cash += b;
   }
   const invest = db.investments.reduce((s,i)=>s+invCur(i),0);
   const bens = db.assetsFixed.reduce((s,b)=>s+b.value,0);
@@ -3686,10 +3685,7 @@ function renderNW(){
   const KIND_A = {imovel:['#1C6B52','Imóvel'], veiculo:['#E4A33A','Veículo'], outro:['#8A6BC4','Outro']};
   nwAssets.innerHTML =
     dotRow('#2E9E8F', 'Contas', db.accounts.filter(a=>a.type!=='cartao' && accBalance(a)>=0).map(a=>esc(a.name)+' '+fmtN(accBalance(a))).join(' · ') || 'nenhuma conta com saldo', `<span class="amt">${fmt(t.cash)}</span>`)
-    + (t.cardCredit>0.005 ? dotRow('#B7791F', 'Saldo a favor no cartão',
-        db.accounts.filter(a=>a.type==='cartao' && accBalance(a)>0.005).map(a=>esc(a.name)+' '+fmtN(accBalance(a))).join(' · ')
-        + '<br><span style="color:var(--amber)">Pagamentos de fatura lançados passam das compras. Se o banco não mostra esse crédito, falta compra ou tem pagamento em dobro.</span>',
-        `<span class="amt">${fmt(t.cardCredit)}</span>`, `<button class="btn sm ghost" onclick="verCartao()">Ver lançamentos</button>`) : '')
+
     + dotRow('#4A73C4', 'Investimentos', 'valor atual da carteira', `<span class="amt">${fmt(t.invest)}</span>`)
     + (db.assetsFixed.length ? db.assetsFixed.map(b=>
         dotRow(KIND_A[b.kind][0], esc(b.name), KIND_A[b.kind][1], `<span class="amt">${fmt(b.value)}</span>`,
@@ -3701,7 +3697,7 @@ function renderNW(){
   const DEBT_COLORS = ['#C15442','#D98A3A','#B06BC4','#8A6BC4'];
   const negs = t.debts - db.debts.reduce((s,d)=>s+d.balance,0);
   nwDebts.innerHTML =
-    (negs>0.005 ? dotRow('#D98A3A', 'Cartões / faturas em aberto', db.accounts.filter(a=>accBalance(a)<-0.005).map(a=>esc(a.name)+' '+fmtN(-accBalance(a))).join(' · '), `<span class="amt neg">− ${fmt(negs)}</span>`) : '')
+    (negs>0.005 ? dotRow('#D98A3A', 'Contas no negativo', db.accounts.filter(a=>a.type!=='cartao' && accBalance(a)<-0.005).map(a=>esc(a.name)+' '+fmtN(-accBalance(a))).join(' · '), `<span class="amt neg">− ${fmt(negs)}</span>`) : '')
     + (db.debts.length ? db.debts.map((d,ix)=>{
         const extra = [d.installment?('parcela '+fmt(d.installment)):null,
                        d.remaining?(d.remaining+'x restantes'):null,
