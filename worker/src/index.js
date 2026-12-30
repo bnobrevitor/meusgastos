@@ -47,6 +47,28 @@ function mapPluggyAccount(a) {
   return { id: a.id, nome: accountLabel(a), saldo: a.balance, tipo: a.type || null };
 }
 
+// posição de investimento já em reais (rate = cotação da moeda de origem; 1 para BRL)
+function mapPluggyInvestment(i, itemId, rate = 1) {
+  const conv = v => (v == null || isNaN(Number(v)) ? null : Math.round(Number(v) * rate * 100) / 100);
+  return {
+    pluggyId: i.id, itemId, nome: i.name || i.code || 'Investimento',
+    tipo: i.type || null, subtipo: i.subtype || null,
+    saldo: conv(i.balance) || 0, investido: conv(i.amountOriginal),
+    moeda: i.currencyCode || 'BRL', saldoOriginal: Number(i.balance) || 0,
+  };
+}
+
+// cotação para reais de moedas estrangeiras (corretora americana manda em USD)
+async function rateToBRL(cur, cache) {
+  if (!cur || cur === 'BRL') return 1;
+  if (cache[cur]) return cache[cur];
+  const r = await fetch('https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(cur) + '-BRL');
+  const j = await r.json();
+  const bid = Number(j && j[cur + 'BRL'] && j[cur + 'BRL'].bid);
+  if (!r.ok || !(bid > 0)) throw new Error('sem cotação de ' + cur);
+  return (cache[cur] = bid);
+}
+
 // comparação em tempo constante — evita vazar o token por diferença de tempo de resposta
 function timingSafeEqual(a, b) {
   const len = Math.max(a.length, b.length);
@@ -143,6 +165,9 @@ async function fetchAllBankData(env) {
 
   const accounts = [];
   const transactions = [];
+  const investments = [];
+  const invItems = [];   // conexões cujos investimentos vieram completos (o app só remove posições dessas)
+  const rates = {};
   const from = new Date(Date.now() - DAYS_BACK * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
   for (const itemId of itemIds) {
@@ -153,8 +178,22 @@ async function fetchAllBankData(env) {
       const txs = await fetchTransactionsSince(acc.id, apiKey, from);
       for (const t of txs) transactions.push(mapPluggyTransaction(t, acc));
     }
+    // investimentos falham por conexão sem derrubar a sincronização (nem todo banco tem)
+    try {
+      // shortcut: 1 página de 500 posições, paginar se alguém passar disso
+      const invResp = await pluggyGet(`/investments?itemId=${encodeURIComponent(itemId)}&pageSize=500`, apiKey);
+      const lote = [];
+      for (const i of invResp.results || []) {
+        if (i.status === 'TOTAL_WITHDRAWAL') continue;
+        lote.push(mapPluggyInvestment(i, itemId, await rateToBRL(i.currencyCode, rates)));
+      }
+      investments.push(...lote);
+      invItems.push(itemId);
+    } catch (e) {
+      console.warn('investimentos do item ' + itemId + ' falharam:', e.message);
+    }
   }
-  return { accounts, transactions };
+  return { accounts, transactions, investments, invItems };
 }
 
 // ===== agente financeiro (Claude Haiku 4.5) — chave nunca sai daqui =====
@@ -276,4 +315,4 @@ async function handleRequest(request, env) {
 }
 
 export default { fetch: handleRequest };
-export { mapPluggyTransaction, mapPluggyAccount, isAuthorized, pluggyCreateConnectToken };
+export { mapPluggyTransaction, mapPluggyAccount, mapPluggyInvestment, isAuthorized, pluggyCreateConnectToken };

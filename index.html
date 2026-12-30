@@ -3011,7 +3011,9 @@ function saveInv(e){
 }
 function alertInv(){ alert('Preencha todos os campos do ativo.'); return false; }
 function delInv(id){
-  if(!confirm('Excluir este ativo?')) return;
+  const inv = db.investments.find(i=>i.id===id);
+  if(!confirm(inv && inv.pluggyId ? 'Excluir este ativo? Ele vem do banco e não volta mais nas próximas sincronizações.' : 'Excluir este ativo?')) return;
+  if(inv && inv.pluggyId) (db.settings.invIgnorados ||= []).push(inv.pluggyId);
   db.investments = db.investments.filter(i=>i.id!==id); save();
 }
 function editManual(id){
@@ -3504,6 +3506,7 @@ function renderInv(){
         }
       }
       else if(i.kind==='cripto'){ title = i.symbol; sub = i.qty+' un · médio '+fmt(i.avgPrice); }
+      else if(i.pluggyId){ title = i.name; sub = 'Do banco · atualiza sozinho' + (i.moeda && i.moeda!=='BRL' ? ' · '+i.moeda+' '+fmtN(i.saldoOriginal||0) : ''); }
       else { title = i.name; sub = 'Atualização manual'; }
       return `<div class="tgrid ivg tbd">
         <span class="c-n"><span class="t1" title="${esc(title)}">${esc(title)}</span><span class="t2" title="${esc(sub)}">${esc(sub)}</span></span>
@@ -4304,6 +4307,30 @@ async function connectBank(){
   }
 }
 let lastBankAccounts = [];
+// Posições de investimento vindas do banco viram ativos "Fundos/outros" com o valor atualizado
+// a cada sincronização. Só remove posição sumida de conexão que respondeu inteira (invItems),
+// e respeita as que o usuário excluiu (senão voltariam na próxima sincronização).
+function applyBankInvestments(j){
+  if(!Array.isArray(j.invItems)) return false;   // Worker antigo, sem investimentos
+  const ignorados = db.settings.invIgnorados || [];
+  const vistos = new Set();
+  let mudou = false;
+  for(const p of j.investments||[]){
+    if(ignorados.includes(p.pluggyId)) continue;
+    vistos.add(p.pluggyId);
+    let inv = db.investments.find(i=>i.pluggyId===p.pluggyId);
+    if(!inv){
+      inv = {id:uid(), kind:'manual', pluggyId:p.pluggyId, name:p.nome, invested:p.investido||p.saldo};
+      db.investments.push(inv);
+    }
+    if(p.investido) inv.invested = p.investido;
+    Object.assign(inv, {itemId:p.itemId, curValue:p.saldo, moeda:p.moeda, saldoOriginal:p.saldoOriginal});
+    mudou = true;
+  }
+  const antes = db.investments.length;
+  db.investments = db.investments.filter(i=>!i.pluggyId || vistos.has(i.pluggyId) || !j.invItems.includes(i.itemId));
+  return mudou || db.investments.length!==antes;
+}
 async function syncBankData(){
   if(!bankCfg().url || !bankCfg().token){
     alert('Configure a conexão bancária primeiro (Backup → Conexão bancária em tempo real).');
@@ -4317,6 +4344,7 @@ async function syncBankData(){
     const j = await r.json();
     if(!r.ok) throw new Error(j.error || ('Erro HTTP '+r.status));
     lastBankAccounts = j.accounts || [];
+    if(applyBankInvestments(j)) save();
     if(!j.transactions || !j.transactions.length){
       alert('Nenhuma transação encontrada nos últimos 90 dias.');
       return;
@@ -4360,7 +4388,7 @@ async function maybeAutoSync(){
     db.settings.lastBankSync = new Date().toISOString();
     // só o que ainda não entrou: o pluggyId é estável entre sincronizações
     pendingBankRows = (j.transactions||[]).filter(t=>!(t.pluggyId && (db.importedBankTxIds||[]).includes(t.pluggyId)));
-    persist();
+    if(applyBankInvestments(j)) save(); else persist();
     renderBankNotice();
   }catch(e){
     // sem internet, Worker fora do ar, token trocado: nada de alarme, tenta de novo depois
