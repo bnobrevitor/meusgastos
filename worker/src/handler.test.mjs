@@ -73,7 +73,7 @@ async function run() {
     throw new Error('URL inesperada: ' + u);
   };
   r = await worker.fetch(req('/sync', { headers: { Authorization: 'Bearer abc' } }), {
-    SHARED_TOKEN: 'abc', PLUGGY_CLIENT_ID: 'fake', PLUGGY_CLIENT_SECRET: 'fake', PLUGGY_ITEM_IDS: 'item1, item2',
+    SHARED_TOKEN: 'abc', PLUGGY_CLIENT_ID: 'fake', PLUGGY_CLIENT_SECRET: 'fake', PLUGGY_ITEM_IDS: 'item1', PLUGGY_ITEM_IDS_EXTRA: 'item2, item1',
   });
   const body = await r.json();
   chk('fluxo feliz = 200', r.status === 200);

@@ -128,8 +128,12 @@ async function pluggyCreateConnectToken(apiKey) {
 // IDs das conexões (items) feitas no Meu Pluggy — GET /items (listar tudo) não é permitido
 // pra essa aplicação, então usamos direto os Item IDs, um por banco conectado, vindos do secret
 // PLUGGY_ITEM_IDS (separados por vírgula).
+// PLUGGY_ITEM_IDS_EXTRA soma bancos novos sem precisar reescrever a lista original
+// (o valor de um secret não pode ser lido de volta, então não dá pra só acrescentar nele).
 function parseItemIds(env) {
-  return String(env.PLUGGY_ITEM_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const ids = [env.PLUGGY_ITEM_IDS, env.PLUGGY_ITEM_IDS_EXTRA].map(v => String(v || '')).join(',')
+    .split(',').map(s => s.trim()).filter(Boolean);
+  return [...new Set(ids)];
 }
 
 async function fetchAllBankData(env) {
