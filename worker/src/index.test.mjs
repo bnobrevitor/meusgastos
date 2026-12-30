@@ -30,8 +30,9 @@ chk('conta mapeada expoe o tipo', mapPluggyAccount(accCC).tipo === 'CREDIT');
 chk('saldo preservado', mapPluggyAccount({ id: 'a4', name: 'X', balance: -300.25 }).saldo === -300.25);
 
 // ---- mapPluggyInvestment ----
-const invUsd = mapPluggyInvestment({ id: 'i1', name: 'VOO', balance: 100, amountOriginal: 80, currencyCode: 'USD', type: 'ETF' }, 'item1', 5.5);
+const invUsd = mapPluggyInvestment({ id: 'i1', name: 'VOO', balance: 100, amountOriginal: 80, currencyCode: 'USD', type: 'ETF', quantity: 2 }, 'item1', 5.5);
 chk('investimento em USD vira reais', invUsd.saldo === 550 && invUsd.investido === 440 && invUsd.moeda === 'USD' && invUsd.saldoOriginal === 100);
+chk('quantidade de cotas vem junto (ausente = null)', invUsd.quantidade === 2 && mapPluggyInvestment({ id: 'z', balance: 1 }, 'i').quantidade === null);
 const invBrl = mapPluggyInvestment({ id: 'i2', code: 'CDB X', balance: 1000.456 }, 'item2');
 chk('investimento em BRL sem nome usa code, sem custo vira null', invBrl.nome === 'CDB X' && invBrl.saldo === 1000.46 && invBrl.investido === null && invBrl.itemId === 'item2');
 

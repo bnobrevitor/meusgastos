@@ -54,6 +54,7 @@ function mapPluggyInvestment(i, itemId, rate = 1) {
     pluggyId: i.id, itemId, nome: i.name || i.code || 'Investimento',
     tipo: i.type || null, subtipo: i.subtype || null,
     saldo: conv(i.balance) || 0, investido: conv(i.amountOriginal),
+    quantidade: Number(i.quantity) > 0 ? Number(i.quantity) : null,
     moeda: i.currencyCode || 'BRL', saldoOriginal: Number(i.balance) || 0,
   };
 }

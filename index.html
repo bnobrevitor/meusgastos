@@ -2907,7 +2907,8 @@ function openInvDialog(editId){
       iCoin.value = inv.symbol; iCQty.value = inv.qty; iCAvg.value = Math.round(inv.qty*inv.avgPrice*100)/100;
       formPxCripto = inv.lastPrice||null;
     } else {
-      iMName.value = inv.name; iMInvested.value = inv.invested; iMValue.value = inv.curValue;
+      // posição do banco sem custo conhecido: caixa vazia, pra não parecer que o custo é o valor de hoje
+      iMName.value = inv.name; iMInvested.value = (inv.pluggyId && !inv.custoConhecido) ? '' : inv.invested; iMValue.value = inv.curValue;
     }
   } else { iKind.value='b3'; invKindUI(); }
   dlgInv.showModal();
@@ -3000,8 +3001,11 @@ function saveInv(e){
     inv = {...inv, symbol:sym, coinId:COINS[sym]||iCoin.value.trim().toLowerCase(), qty, avgPrice,
       lastPrice: (editing && editing.lastPrice) || avgPrice};
   } else {
-    if(!iMName.value.trim() || !num(iMInvested)) return alertInv();
-    inv = {...inv, name:iMName.value.trim(), invested:num(iMInvested), curValue:num(iMValue)||num(iMInvested)};
+    const sinc = editing && editing.pluggyId;
+    if(!iMName.value.trim() || (!sinc && !num(iMInvested))) return alertInv();
+    inv = {...inv, name:iMName.value.trim(), invested:num(iMInvested)||(editing&&editing.invested), curValue:num(iMValue)||num(iMInvested)};
+    // custo digitado numa posição do banco vira o oficial: a sincronização não sobrescreve mais
+    if(sinc && num(iMInvested) && (!editing.custoConhecido || num(iMInvested)!==editing.invested)) inv.custoManual = inv.custoConhecido = true;
   }
   if(editing) Object.assign(editing, inv);
   else db.investments.push(inv);
@@ -3506,13 +3510,19 @@ function renderInv(){
         }
       }
       else if(i.kind==='cripto'){ title = i.symbol; sub = i.qty+' un · médio '+fmt(i.avgPrice); }
-      else if(i.pluggyId){ title = i.name; sub = 'Do banco · atualiza sozinho' + (i.moeda && i.moeda!=='BRL' ? ' · '+i.moeda+' '+fmtN(i.saldoOriginal||0) : ''); }
+      else if(i.pluggyId){
+        title = i.name;
+        const qtd = i.qty>0 ? i.qty.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cotas' : '';
+        sub = !i.custoConhecido ? [qtd, 'custo não informado (✎ para preencher)'].filter(Boolean).join(' · ')
+          : qtd ? qtd+' · médio '+fmt(i.invested/i.qty) : 'custo '+fmt(i.invested);
+        sub += ' · do banco' + (i.moeda && i.moeda!=='BRL' ? ' · '+i.moeda+' '+fmtN(i.saldoOriginal||0) : '');
+      }
       else { title = i.name; sub = 'Atualização manual'; }
       return `<div class="tgrid ivg tbd">
         <span class="c-n"><span class="t1" title="${esc(title)}">${esc(title)}</span><span class="t2" title="${esc(sub)}">${esc(sub)}</span></span>
         <span class="c-k mut">${KIND_META[i.kind]?KIND_META[i.kind][0]:''}</span>
         <span class="c-v r amt">${fmtN(v)}</span>
-        <span class="c-ch r amt ${p>=0?'pos':'neg'}">${p>=0?'+':'−'}${Math.abs(p).toFixed(1).replace('.',',')}%</span>
+        <span class="c-ch r amt ${p>=0?'pos':'neg'}">${i.pluggyId&&!i.custoConhecido?'—':(p>=0?'+':'−')+Math.abs(p).toFixed(1).replace('.',',')+'%'}</span>
         <span class="c-a acts">
           <button class="xb" onclick="openInvDialog('${i.id}')" title="Editar" aria-label="Editar ativo">✎</button>
           ${i.kind==='manual'?`<button class="xb" onclick="editManual('${i.id}')" title="Atualizar só o valor atual" aria-label="Atualizar valor">R$</button>`:''}
@@ -4323,8 +4333,12 @@ function applyBankInvestments(j){
       inv = {id:uid(), kind:'manual', pluggyId:p.pluggyId, name:p.nome, invested:p.investido||p.saldo};
       db.investments.push(inv);
     }
-    if(p.investido) inv.invested = p.investido;
-    Object.assign(inv, {itemId:p.itemId, curValue:p.saldo, moeda:p.moeda, saldoOriginal:p.saldoOriginal});
+    if(!inv.custoManual){
+      // sem custo do banco, usa o valor de hoje só pra somar (rentabilidade 0), marcado como desconhecido
+      inv.invested = p.investido || p.saldo;
+      inv.custoConhecido = !!p.investido;
+    }
+    Object.assign(inv, {itemId:p.itemId, curValue:p.saldo, qty:p.quantidade||null, moeda:p.moeda, saldoOriginal:p.saldoOriginal});
     mudou = true;
   }
   const antes = db.investments.length;
