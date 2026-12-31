@@ -445,8 +445,9 @@
   .iconbtn{border:1px solid var(--rule);background:none;color:var(--muted);border-radius:6px;width:30px;height:30px}
   .btn.newtx{background:var(--ink);color:var(--onink);font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;white-space:nowrap}
   .avatar{width:30px;height:30px;border-radius:50%;background:#1F4D3A;color:#BFE3CB;display:grid;place-items:center;font-size:12px;font-weight:600;border:none;cursor:pointer;margin-left:4px;flex-shrink:0;padding:0}
-  .subnav{display:flex;padding:0 32px;border-bottom:1px solid var(--bar);background:var(--sub);overflow-x:auto}
-  .subnav button{border:none;background:none;cursor:pointer;text-align:left;padding:12px 28px 11px 0;margin-right:28px;margin-bottom:-1px;border-bottom:2px solid transparent;border-right:1px solid var(--track);border-radius:0;flex-shrink:0}
+  .subnav{display:flex;padding:0 32px;box-shadow:inset 0 -1px 0 var(--bar);background:var(--sub);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav button{border:none;background:none;cursor:pointer;text-align:left;padding:12px 28px 11px 0;margin-right:28px;border-bottom:2px solid transparent;border-right:1px solid var(--track);border-radius:0;flex-shrink:0}
   .subnav button:last-child{border-right:none}
   .subnav .l{font-size:14px;font-weight:600;color:var(--muted)}
   .subnav .f{font-size:12px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
