@@ -415,10 +415,10 @@
   :root[data-theme="dark"] .brand-logo i{left:12px;background:#1F4D3A}
   .brand-logo i::after{display:none}
   /* a troca de tema anima junto com a bolinha (classe posta por ~0,4s em setTheme) */
-  html.theme-anim, html.theme-anim *{transition:background-color .6s cubic-bezier(.4,0,.2,1),color .6s cubic-bezier(.4,0,.2,1),border-color .6s cubic-bezier(.4,0,.2,1),fill .6s cubic-bezier(.4,0,.2,1),stroke .6s cubic-bezier(.4,0,.2,1)!important}
+  html.theme-anim, html.theme-anim *{transition:background-color .4s cubic-bezier(.4,0,.2,1),color .4s cubic-bezier(.4,0,.2,1),border-color .4s cubic-bezier(.4,0,.2,1),fill .4s cubic-bezier(.4,0,.2,1),stroke .4s cubic-bezier(.4,0,.2,1)!important}
   /* bolinha estica até o outro lado e depois encolhe, como uma gota */
-  .brand-logo.go-r i{animation:knobR .55s cubic-bezier(.65,0,.35,1)}
-  .brand-logo.go-l i{animation:knobL .55s cubic-bezier(.65,0,.35,1)}
+  .brand-logo.go-r i{animation:knobR .4s cubic-bezier(.65,0,.35,1)}
+  .brand-logo.go-l i{animation:knobL .4s cubic-bezier(.65,0,.35,1)}
   @keyframes knobR{0%{left:2px;width:12px}45%{left:2px;width:22px}100%{left:12px;width:12px}}
   @keyframes knobL{0%{left:12px;width:12px}45%{left:2px;width:22px}100%{left:2px;width:12px}}
   @media(prefers-reduced-motion:reduce){ .brand-logo.go-r i,.brand-logo.go-l i{animation:none} }
@@ -1785,7 +1785,7 @@ function setTheme(t){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     h.classList.add('theme-anim');
     clearTimeout(themeAnimT);
-    themeAnimT = setTimeout(()=>h.classList.remove('theme-anim'), 700);
+    themeAnimT = setTimeout(()=>h.classList.remove('theme-anim'), 500);
     const b = document.querySelector('.brand-logo');
     if(b){ b.classList.remove('go-r','go-l'); void b.offsetWidth; b.classList.add(t==='dark'?'go-r':'go-l'); }
   }
