@@ -1306,6 +1306,21 @@
   </form>
 </dialog>
 
+<!-- DIALOG: senha da sincronização (antes era a caixinha prompt do navegador, que mostrava a senha) -->
+<dialog id="dlgPass">
+  <form method="dialog" id="passForm">
+    <h3 id="passTitle"></h3>
+    <p class="muted" id="passText" style="font-size:.85rem"></p>
+    <div><label for="passIn">Senha</label><input id="passIn" type="password" required autocomplete="current-password"></div>
+    <div id="passConfWrap"><label for="passConf">Repita a senha</label><input id="passConf" type="password" autocomplete="new-password"></div>
+    <p id="passErr" style="font-size:.8rem;color:var(--red);display:none"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="passCancel">Cancelar</button>
+      <button class="btn">Continuar</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dlgBackup">
   <form method="dialog" style="padding:20px;display:flex;flex-direction:column;gap:12px">
     <b style="font-size:.9rem" id="accHd">Contas e cartões <button type="button" class="btn sm" onclick="openAccDialog()" style="margin-left:8px">+ Nova</button></b>
@@ -4186,12 +4201,12 @@ async function cloudPull(){
   let d;
   if(parsed && parsed.enc===1){
     if(!cloudCfg.pass){
-      const p = prompt('Essa sincronização é criptografada. Digite a senha (a mesma definida no outro aparelho):');
+      const p = await askPassword({title:'Senha da sincronização', text:'Seus dados na nuvem são criptografados. Digite a mesma senha definida no outro aparelho.'});
       if(!p) throw new Error('Senha necessária para ler os dados sincronizados (criptografados).');
       cloudCfg.pass = p; saveCloudCfg();
     }
     try{ d = await cloudDecrypt(content, cloudCfg.pass); }
-    catch(e){ cloudCfg.pass = null; saveCloudCfg(); throw new Error('Senha incorreta — não foi possível decifrar os dados sincronizados.'); }
+    catch(e){ cloudCfg.pass = null; saveCloudCfg(); throw new Error('Senha incorreta: não foi possível abrir os dados sincronizados.'); }
   } else {
     d = parsed;
   }
@@ -4209,8 +4224,27 @@ async function cloudPush(){
   });
   if(!r.ok) throw new Error('Erro '+r.status+' ao enviar dados para a nuvem.');
 }
+// pede a senha numa janela do app; criar pede duas vezes (sem a senha ninguém recupera os dados)
+function askPassword({title, text, criar}){
+  return new Promise(resolve=>{
+    passTitle.textContent = title; passText.textContent = text;
+    passIn.value = ''; passConf.value = ''; passErr.style.display = 'none';
+    passIn.autocomplete = criar ? 'new-password' : 'current-password';
+    passConfWrap.style.display = criar ? '' : 'none'; passConf.required = !!criar;
+    const fim = v => { passForm.onsubmit = null; passCancel.onclick = null; dlgPass.onclose = null; dlgPass.close(); resolve(v); };
+    passForm.onsubmit = e => {
+      e.preventDefault();
+      if(criar && passIn.value.length < 6){ passErr.textContent = 'Use pelo menos 6 caracteres.'; passErr.style.display = ''; return; }
+      if(criar && passIn.value !== passConf.value){ passErr.textContent = 'As duas senhas não são iguais.'; passErr.style.display = ''; return; }
+      fim(passIn.value);
+    };
+    passCancel.onclick = () => fim(null);
+    dlgPass.onclose = () => fim(null);   // Esc
+    dlgPass.showModal(); passIn.focus();
+  });
+}
 async function cloudSetPassphrase(){
-  const p = prompt('Crie uma senha de criptografia (guarde bem — sem ela, ninguém recupera os dados, nem você nem eu):');
+  const p = await askPassword({title:'Criar senha de criptografia', text:'Guarde bem: sem ela ninguém recupera os dados, nem você.', criar:true});
   if(!p) return;
   cloudCfg.pass = p; saveCloudCfg();
   cloudStatus.textContent = 'Ativando criptografia...';
