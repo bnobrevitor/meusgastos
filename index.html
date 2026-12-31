@@ -411,11 +411,17 @@
   /* logo = chave de tema: bolinha à esquerda no claro, à direita no escuro */
   .brand-logo{width:26px;height:16px;border-radius:999px;background:#BFE3CB;border:none;padding:0;margin:0;position:relative;display:block;cursor:pointer;flex-shrink:0;overflow:visible;-webkit-tap-highlight-color:transparent}
   .brand-logo:focus-visible{outline:2px solid var(--forest);outline-offset:3px}
-  .brand-logo i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#1F4D3A;transition:left .32s cubic-bezier(.4,0,.2,1)}
+  .brand-logo i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:999px;background:#1F4D3A}
   :root[data-theme="dark"] .brand-logo i{left:12px;background:#1F4D3A}
   .brand-logo i::after{display:none}
   /* a troca de tema anima junto com a bolinha (classe posta por ~0,4s em setTheme) */
-  html.theme-anim, html.theme-anim *{transition:background-color .32s ease,color .32s ease,border-color .32s ease,left .32s cubic-bezier(.4,0,.2,1)!important}
+  html.theme-anim, html.theme-anim *{transition:background-color .6s cubic-bezier(.4,0,.2,1),color .6s cubic-bezier(.4,0,.2,1),border-color .6s cubic-bezier(.4,0,.2,1),fill .6s cubic-bezier(.4,0,.2,1),stroke .6s cubic-bezier(.4,0,.2,1)!important}
+  /* bolinha estica até o outro lado e depois encolhe, como uma gota */
+  .brand-logo.go-r i{animation:knobR .55s cubic-bezier(.65,0,.35,1)}
+  .brand-logo.go-l i{animation:knobL .55s cubic-bezier(.65,0,.35,1)}
+  @keyframes knobR{0%{left:2px;width:12px}45%{left:2px;width:22px}100%{left:12px;width:12px}}
+  @keyframes knobL{0%{left:12px;width:12px}45%{left:2px;width:22px}100%{left:2px;width:12px}}
+  @media(prefers-reduced-motion:reduce){ .brand-logo.go-r i,.brand-logo.go-l i{animation:none} }
 
   /* topo */
   .layout{display:block}
@@ -1779,7 +1785,9 @@ function setTheme(t){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     h.classList.add('theme-anim');
     clearTimeout(themeAnimT);
-    themeAnimT = setTimeout(()=>h.classList.remove('theme-anim'), 420);
+    themeAnimT = setTimeout(()=>h.classList.remove('theme-anim'), 700);
+    const b = document.querySelector('.brand-logo');
+    if(b){ b.classList.remove('go-r','go-l'); void b.offsetWidth; b.classList.add(t==='dark'?'go-r':'go-l'); }
   }
   try{ localStorage.setItem('saldoTheme', t); }catch(e){}
   applyTheme();
