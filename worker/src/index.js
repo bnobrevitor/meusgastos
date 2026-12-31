@@ -63,11 +63,20 @@ function mapPluggyInvestment(i, itemId, rate = 1) {
 async function rateToBRL(cur, cache) {
   if (!cur || cur === 'BRL') return 1;
   if (cache[cur]) return cache[cur];
-  const r = await fetch('https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(cur) + '-BRL');
-  const j = await r.json();
-  const bid = Number(j && j[cur + 'BRL'] && j[cur + 'BRL'].bid);
-  if (!r.ok || !(bid > 0)) throw new Error('sem cotação de ' + cur);
-  return (cache[cur] = bid);
+  // duas fontes: a awesomeapi às vezes recusa pedidos vindos do Cloudflare
+  const fontes = [
+    ['https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(cur) + '-BRL', j => j[cur + 'BRL'] && j[cur + 'BRL'].bid],
+    ['https://open.er-api.com/v6/latest/' + encodeURIComponent(cur), j => j.rates && j.rates.BRL],
+  ];
+  for (const [url, pega] of fontes) {
+    try {
+      const r = await fetch(url);
+      const v = Number(r.ok ? pega(await r.json()) : 0);
+      if (v > 0) return (cache[cur] = v);
+      console.warn('cotação ' + cur + ' falhou em ' + url + ' (HTTP ' + r.status + ')');
+    } catch (e) { console.warn('cotação ' + cur + ' falhou em ' + url + ': ' + e.message); }
+  }
+  throw new Error('sem cotação de ' + cur);
 }
 
 // comparação em tempo constante — evita vazar o token por diferença de tempo de resposta
