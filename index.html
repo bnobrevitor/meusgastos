@@ -3518,7 +3518,7 @@ function renderInv(){
         const qtd = i.qty>0 ? i.qty.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cotas' : '';
         sub = !i.custoConhecido ? [qtd, 'custo não informado (✎ para preencher)'].filter(Boolean).join(' · ')
           : qtd ? qtd+' · médio '+fmt(i.invested/i.qty) : 'custo '+fmt(i.invested);
-        sub += ' · do banco' + (i.moeda && i.moeda!=='BRL' ? ' · '+i.moeda+' '+fmtN(i.saldoOriginal||0) : '');
+        sub += ' · do banco' + (i.moeda && i.moeda!=='BRL' ? ' · '+i.moeda+' '+fmtN(i.saldoOriginal||0)+(i.ptax?' (PTAX '+i.ptax.toFixed(4).replace('.',',')+')':'') : '');
       }
       else { title = i.name; sub = 'Atualização manual'; }
       return `<div class="tgrid ivg tbd">
@@ -4323,6 +4323,32 @@ let lastBankAccounts = [];
 // Posições de investimento vindas do banco viram ativos "Fundos/outros" com o valor atualizado
 // a cada sincronização. Só remove posição sumida de conexão que respondeu inteira (invItems),
 // e respeita as que o usuário excluiu (senão voltariam na próxima sincronização).
+// PTAX de venda do Bacen, último fechamento (até 10 dias atrás cobre fim de semana/feriado).
+// Buscada daqui porque o Bacen recusa o Worker; falhando, fica a conversão que o Worker mandou.
+const ptaxCache = {};
+async function ptaxBRL(cur){
+  if(ptaxCache[cur]) return ptaxCache[cur];
+  const d = dt => String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')+'-'+dt.getFullYear();
+  const hoje = new Date();
+  const url = 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)'
+    + "?@moeda='"+encodeURIComponent(cur)+"'&@dataInicial='"+d(new Date(hoje-10*86400000))+"'&@dataFinalCotacao='"+d(hoje)+"'&$format=json&$select=cotacaoVenda,tipoBoletim";
+  try{
+    const v = ((await (await fetch(url)).json()).value)||[];
+    const fech = v.filter(x=>x.tipoBoletim==='Fechamento');
+    const r = Number((fech[fech.length-1]||v[v.length-1]||{}).cotacaoVenda);
+    return r>0 ? (ptaxCache[cur]=r) : null;
+  }catch(e){ return null; }
+}
+async function convertePtax(j){
+  for(const p of j.investments||[]){
+    if(!p.moeda || p.moeda==='BRL') continue;
+    const r = await ptaxBRL(p.moeda);
+    if(!r) continue;
+    p.saldo = Math.round(p.saldoOriginal*r*100)/100;
+    if(p.investidoOriginal) p.investido = Math.round(p.investidoOriginal*r*100)/100;
+    p.ptax = r;
+  }
+}
 function applyBankInvestments(j){
   if(!Array.isArray(j.invItems)) return false;   // Worker antigo, sem investimentos
   const ignorados = db.settings.invIgnorados || [];
@@ -4341,7 +4367,7 @@ function applyBankInvestments(j){
       inv.invested = p.investido || p.saldo;
       inv.custoConhecido = !!p.investido;
     }
-    Object.assign(inv, {itemId:p.itemId, tipo:p.tipo, curValue:p.saldo, qty:p.quantidade||null, moeda:p.moeda, saldoOriginal:p.saldoOriginal});
+    Object.assign(inv, {itemId:p.itemId, tipo:p.tipo, ptax:p.ptax||null, curValue:p.saldo, qty:p.quantidade||null, moeda:p.moeda, saldoOriginal:p.saldoOriginal});
     mudou = true;
   }
   const antes = db.investments.length;
@@ -4361,6 +4387,7 @@ async function syncBankData(){
     const j = await r.json();
     if(!r.ok) throw new Error(j.error || ('Erro HTTP '+r.status));
     lastBankAccounts = j.accounts || [];
+    await convertePtax(j);
     if(applyBankInvestments(j)) save();
     if(!j.transactions || !j.transactions.length){
       alert('Nenhuma transação encontrada nos últimos 90 dias.');
@@ -4405,6 +4432,7 @@ async function maybeAutoSync(){
     db.settings.lastBankSync = new Date().toISOString();
     // só o que ainda não entrou: o pluggyId é estável entre sincronizações
     pendingBankRows = (j.transactions||[]).filter(t=>!(t.pluggyId && (db.importedBankTxIds||[]).includes(t.pluggyId)));
+    await convertePtax(j);
     if(applyBankInvestments(j)) save(); else persist();
     renderBankNotice();
   }catch(e){

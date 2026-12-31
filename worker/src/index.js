@@ -56,6 +56,7 @@ function mapPluggyInvestment(i, itemId, rate = 1) {
     saldo: conv(i.balance) || 0, investido: conv(i.amountOriginal),
     quantidade: Number(i.quantity) > 0 ? Number(i.quantity) : null,
     moeda: i.currencyCode || 'BRL', saldoOriginal: Number(i.balance) || 0,
+    investidoOriginal: Number(i.amountOriginal) > 0 ? Number(i.amountOriginal) : null,
   };
 }
 
@@ -63,8 +64,8 @@ function mapPluggyInvestment(i, itemId, rate = 1) {
 async function rateToBRL(cur, cache) {
   if (!cur || cur === 'BRL') return 1;
   if (cache[cur]) return cache[cur];
-  // PTAX do Bacen (último fechamento dos últimos 10 dias, cobre fim de semana e feriado);
-  // a segunda fonte só entra se o Bacen estiver fora do ar
+  // Conversão de reserva: o app refaz pela PTAX buscada do navegador, porque o Bacen
+  // recusa pedidos vindos do Cloudflare (HTTP 403). Fica tentando a PTAX caso isso mude.
   const d = dt => String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0') + '-' + dt.getUTCFullYear();
   const hoje = new Date();
   const ptax = 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)'
