@@ -400,6 +400,8 @@
   .val,.amt,.blabel,.daybox b{font-family:inherit;font-variant-numeric:tabular-nums}
   a{color:var(--forest);text-underline-offset:2px} a:hover{color:var(--text)}
   .big{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:normal}
+  /* números dos cartões (Planejar) na mesma serifa dos números grandes */
+  .card .val{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;font-variant-numeric:normal}
   .big.xl{font-size:60px} .big.l{font-size:56px} .big.m{font-size:52px} .big.s{font-size:44px}
   .big .cents{color:var(--dim)}
   .bigrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -496,6 +498,11 @@
   .onb-step.ok .onb-n{background:var(--green-bg);color:var(--green);border-color:transparent}
   .onb-n svg{width:14px;height:14px}
   @media(min-width:941px){ #fSearch{display:none} }
+  details.adv>summary{cursor:pointer;font-size:.9rem;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.adv>summary::-webkit-details-marker{display:none}
+  details.adv>summary::after{content:'+';color:var(--muted);font-weight:400;font-size:1.1rem}
+  details.adv[open]>summary::after{content:'−'}
+  .adv-b{display:flex;flex-direction:column;gap:12px;margin-top:12px}
   .kick-lnk{color:inherit;text-decoration:none} .kick-lnk:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
   @media(min-width:941px){ .fxg .nm-c .t2.late{display:none} }
   /* o reset *{margin:0} tirava o margin:auto padrão e as janelas abriam no canto */
@@ -701,7 +708,7 @@
     </label>
     <button class="iconbtn" id="eyeBtn" onclick="togglePrivacy()" title="Ocultar/mostrar valores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
     <button class="btn newtx" onclick="openTxDialog()">+ Lançamento</button>
-    <button class="avatar" id="avatarBtn" onclick="dlgBackup.showModal()" title="Contas e configurações" aria-label="Contas e configurações"></button>
+    <button class="avatar" id="avatarBtn" onclick="openSettings()" title="Contas e configurações" aria-label="Contas e configurações"></button>
   </div>
 </header>
 <nav class="subnav" id="subNav"></nav>
@@ -956,7 +963,7 @@
             <label class="chk"><input type="checkbox" id="aiEnabled" onchange="aiSaveCfg()"> IA generativa (Claude Haiku 4.5, via seu Worker)</label>
             <button class="btn sm ghost" onclick="aiTestConn()">Testar conexão</button>
           </div>
-          <p class="muted" style="font-size:.75rem;margin-top:8px" id="aiHelpText">Sem IA ligada, as respostas são calculadas por regras a partir dos seus dados (sem custo, funciona para perguntas diretas). Com a IA ligada, o Coach passa a responder perguntas abertas de verdade, com busca na internet quando precisa (ex.: recomendações de corretoras) — a chamada vai pro seu Worker do Cloudflare (o mesmo da conexão bancária, configurado em Backup → Conexão bancária), que fala com a API da Anthropic (Claude Haiku 4.5). A chave nunca fica no navegador. Custo: ~US$ 0,0025 por pergunta comum; perguntas que disparam busca na web custam mais (~US$ 0,01 por busca, no máximo 5 por pergunta). Funciona de qualquer lugar, sem precisar de PC ligado ou Tailscale.</p>
+          <p class="muted" style="font-size:.75rem;margin-top:8px" id="aiHelpText">Sem IA ligada, as respostas são calculadas por regras a partir dos seus dados (sem custo, funciona para perguntas diretas). Com a IA ligada, o Coach passa a responder perguntas abertas de verdade, com busca na internet quando precisa (ex.: recomendações de corretoras). A chamada vai pro seu Worker do Cloudflare (o mesmo da conexão bancária, configurado em Backup → Conexão bancária), que fala com a API da Anthropic (Claude Haiku 4.5). A chave nunca fica no navegador. Custo: ~US$ 0,0025 por pergunta comum; perguntas que disparam busca na web custam mais (~US$ 0,01 por busca, no máximo 5 por pergunta). Funciona de qualquer lugar, sem precisar de PC ligado ou Tailscale.</p>
           <p class="muted" style="font-size:.78rem;margin-top:14px;margin-bottom:4px"><b>Cotações reais para o Coach usar</b></p>
           <div id="brapiConfirmed" style="display:none">
             <div class="row" style="padding:0;border-bottom:none">
@@ -980,7 +987,7 @@
             <input id="twelveDataToken" placeholder="Token gratuito da Twelve Data (ações dos EUA)" style="flex:1;min-width:200px">
             <button class="btn sm" onclick="saveTwelveDataToken()">Salvar</button>
           </div>
-          <p class="muted" style="font-size:.75rem;margin-top:8px">Crie grátis em <b>brapi.dev</b> (B3) e/ou <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener noreferrer">twelvedata.com</a> (Nasdaq/NYSE) e cole o token acima — é só uma vez, o app lembra depois de salvo. Criptomoedas (CoinGecko) e taxas de referência (CDI/Selic/IPCA do Banco Central) já funcionam automaticamente, sem precisar de token.</p>
+          <p class="muted" style="font-size:.75rem;margin-top:8px">Crie grátis em <b>brapi.dev</b> (B3) e/ou <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener noreferrer">twelvedata.com</a> (Nasdaq/NYSE) e cole o token acima. É só uma vez: o app lembra depois de salvo. Criptomoedas (CoinGecko) e taxas de referência (CDI/Selic/IPCA do Banco Central) já funcionam automaticamente, sem precisar de token.</p>
         </details>
       </div>
 
@@ -994,7 +1001,7 @@
       <div id="agentCatAlerts"></div>
     </div>
     <div class="panel">
-      <h2>Carteira: alocação e concentração</h2>
+      <h2>Concentração da carteira</h2>
       <div id="agentInvAlloc"></div>
       <p class="muted" style="font-size:.75rem;margin-top:10px">Só descreve como sua carteira está distribuída hoje. O agente não sugere comprar, vender ou trocar nenhum ativo.</p>
     </div>
@@ -1105,7 +1112,7 @@
         <option value="cripto">Cripto</option>
         <option value="manual">Fundo / previdência / outro</option>
       </select>
-      <p class="muted" id="iKindLockMsg" style="display:none;font-size:.75rem;margin-top:4px">O tipo não pode ser trocado ao editar — exclua e cadastre de novo se precisar mudar.</p>
+      <p class="muted" id="iKindLockMsg" style="display:none;font-size:.75rem;margin-top:4px">O tipo não pode ser trocado ao editar. Exclua e cadastre de novo se precisar mudar.</p>
     </div>
     <div id="iFb3">
       <div style="margin-bottom:12px"><label>Ticker</label><input id="iTicker" placeholder="Ex.: PETR4, MXRF11, IVVB11" style="text-transform:uppercase" onchange="quoteB3Form()"></div>
@@ -1227,7 +1234,7 @@
 <dialog id="dlgImport" style="max-width:min(900px,92vw)">
   <form method="dialog" style="padding:20px;display:flex;flex-direction:column;gap:12px">
     <h3>Importar extrato</h3>
-    <p class="muted" style="font-size:.78rem">Nada entra nos seus dados sem você revisar e confirmar linha por linha aqui embaixo. PDF é o formato menos confiável (leitura heurística) — prefira OFX ou CSV se seu banco/corretora oferecer.</p>
+    <p class="muted" style="font-size:.78rem">Nada entra nos seus dados sem você revisar e confirmar linha por linha aqui embaixo. PDF é o formato menos confiável (leitura heurística). Prefira OFX ou CSV se seu banco/corretora oferecer.</p>
     <div class="g2">
       <div><label>Tipo de extrato</label>
         <select id="impKind" onchange="resetImportUI()">
@@ -1296,7 +1303,7 @@
   <form method="dialog" style="padding:20px;display:flex;flex-direction:column;gap:12px">
     <h3>Ajustar saldo pra bater com o banco</h3>
     <p class="muted" style="font-size:.8rem">Corrige o saldo inicial da conta escolhida pra que o saldo calculado pelo app feche com o valor que o banco informou na última sincronização. Marque uma ou mais contas do banco pra somar (ex.: conta corrente + cartão) contra uma única conta do app. Não altera nenhum lançamento já importado.</p>
-    <div><label>Contas do banco (última sincronização) — some as que quiser juntar</label><div id="brcBankAccs" style="display:flex;flex-direction:column;gap:4px"></div></div>
+    <div><label>Contas do banco (última sincronização): marque as que quer somar</label><div id="brcBankAccs" style="display:flex;flex-direction:column;gap:4px"></div></div>
     <div><label>Conta no app</label><select id="brcAppAcc" onchange="updateBrcPreview()"></select></div>
     <p class="muted" id="brcPreview" style="font-size:.85rem"></p>
     <div class="actions">
@@ -1334,13 +1341,15 @@
     <div style="display:flex;align-items:center;gap:10px"><b style="font-size:.9rem;flex:1">Seu nome</b>
       <input id="userNameIn" placeholder="Para as iniciais do topo" style="width:200px" onchange="setUserName(this.value)"></div>
     <hr style="border:none;border-top:1px solid var(--line)">
+    <label class="chk" style="color:var(--text)"><input type="checkbox" id="newsChk" onchange="db.settings.hideNews=!this.checked;save()"> Mostrar notícias de economia no Início</label>
+    <hr style="border:none;border-top:1px solid var(--line)">
     <h3>Backup dos dados</h3>
     <p class="muted" style="font-size:.85rem">Seus dados são sincronizados na nuvem (seção abaixo). Se precisar, restaure um backup antigo em JSON ou exporte seus lançamentos.</p>
     <button type="button" class="btn ghost" onclick="exportCSV()">Exportar lançamentos (CSV)</button>
     <button type="button" class="btn ghost" onclick="fileImport.click()">Restaurar um backup (JSON)</button>
     <input type="file" id="fileImport" accept=".json" style="display:none" onchange="importJSON(this)">
     <hr style="border:none;border-top:1px solid var(--line)">
-    <b style="font-size:.9rem">Sincronizar entre aparelhos (nuvem, grátis)</b>
+    <details class="adv" id="cloudAdv"><summary>Sincronizar entre aparelhos (nuvem, grátis)</summary><div class="adv-b">
     <p class="muted" id="cloudStatus" style="font-size:.8rem"></p>
     <div id="cloudSetup" style="display:flex;flex-direction:column;gap:8px">
       <input id="ghTok" placeholder="Cole seu token do GitHub (escopo gist)">
@@ -1359,8 +1368,9 @@
       <button type="button" class="btn sm danger" onclick="cloudDisconnect()">Desconectar</button>
     </div>
     <details class="help"><summary>Como configurar a sincronização</summary><p class="muted" style="font-size:.75rem">1) Crie um token grátis <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Meus+Gastos" target="_blank" rel="noopener">clicando aqui</a> (marque só o escopo "gist") e cole acima. 2) Clique em "Criar sincronização nova": vai aparecer um <b>ID de sincronização</b>: copie e cole nesse mesmo campo no seu celular, junto com um token (pode ser o mesmo) <b>e a mesma senha de criptografia</b>, e clique em "Conectar". A senha cifra os dados antes de subirem. Se você já tinha sincronização sem senha, use o botão "🔒 Ativar criptografia" abaixo pra adicionar depois, sem perder o pareamento.</p></details>
+    </div></details>
     <hr style="border:none;border-top:1px solid var(--line)">
-    <b style="font-size:.9rem">Conexão bancária em tempo real (Open Finance)</b>
+    <details class="adv" id="bankAdv"><summary>Conexão com o banco (Open Finance)</summary><div class="adv-b">
     <p class="muted" id="bankStatus" style="font-size:.8rem"></p>
     <div id="bankSetup" style="display:flex;flex-direction:column;gap:8px">
       <input id="bankWorkerUrl" placeholder="URL do seu Worker (ex.: https://saldo-bank-sync.SEUNOME.workers.dev)">
@@ -1380,6 +1390,7 @@
     </div>
     <p class="muted" id="autoSyncLast" style="font-size:.75rem;margin:4px 0 0"></p>
     <details class="help"><summary>Como funciona a conexão com o banco</summary><p class="muted" style="font-size:.75rem">Isso conecta com o Worker do Cloudflare que você publicou, que busca os dados no Meu Pluggy. Nenhuma credencial bancária passa por aqui, só o endereço do Worker e o token combinado entre os dois. Depois de configurar, use o botão "Atualizar do banco" na aba Lançamentos. Configure uma vez: essa conexão é sincronizada entre seus aparelhos (vai junto na nuvem), então o celular pega sozinho.</p></details>
+    </div></details>
     <div class="actions"><button class="btn ghost">Fechar</button></div>
   </form>
 </dialog>
@@ -1724,7 +1735,9 @@ function globalSearchGo(q){
 }
 
 // ===== menu de 3 pontinhos (ações secundárias) =====
-function openContas(){ dlgBackup.showModal(); dlgBackup.scrollTop = 0; }
+// sincronização e banco já configurados abrem expandidos; para quem nunca usou ficam recolhidos
+function openSettings(){ cloudAdv.open = !!cloudCfg.gistId; bankAdv.open = !!bankCfg().url; dlgBackup.showModal(); }
+function openContas(){ openSettings(); dlgBackup.scrollTop = 0; }
 function closeMenus(){ document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open')); }
 function toggleMenu(id){
   const m = document.getElementById(id); if(!m) return;
@@ -1891,17 +1904,13 @@ function buildAgentInvAlloc(){
   const byKind = {}; let total = 0;
   for(const i of list){ const v = invCur(i)||0; total += v; byKind[invClasse(i)]=(byKind[invClasse(i)]||0)+v; }
   if(total<=0) return '<div class="empty">Atualize as cotações para calcular a alocação atual.</div>';
-  let html = Object.keys(byKind).sort((a,b)=>byKind[b]-byKind[a]).map(k=>{
-    const pct = byKind[k]/total*100;
-    return `<div style="padding:8px 0;border-bottom:1px solid var(--line)">
-      <div style="display:flex;justify-content:space-between;font-size:.88rem"><b>${KIND_LBL[k]||k}</b><span class="muted">${fmt(byKind[k])} · ${pct.toFixed(0)}%</span></div>
-      <div class="bar"><i style="width:${pct}%;background:${PALETTE[0]}"></i></div></div>`;
-  }).join('');
+  const maior = Object.keys(byKind).sort((a,b)=>byKind[b]-byKind[a])[0];
+  let html = `<p style="font-size:.88rem">A maior classe é <b>${KIND_LBL[maior]||maior}</b>, com ${(byKind[maior]/total*100).toFixed(0)}% da carteira. <a href="#" class="lnk" onclick="goTab('inv');return false">Ver alocação completa</a></p>`;
   if(list.length>=2){
     const top = [...list].map(i=>({i, v:invCur(i)||0})).sort((a,b)=>b.v-a.v)[0];
     const pct = top.v/total*100;
     if(pct>=40){
-      html += `<p style="font-size:.85rem;margin-top:8px">⚠ <b>${esc(invName(top.i))}</b> representa ${pct.toFixed(0)}% da carteira — é a posição mais concentrada hoje. Isso é uma descrição do que você já tem, não uma sugestão de reduzir ou trocar o ativo.</p>`;
+      html += `<p style="font-size:.85rem;margin-top:8px">⚠ <b>${esc(invName(top.i))}</b> representa ${pct.toFixed(0)}% da carteira, a posição mais concentrada hoje. Isso é uma descrição do que você já tem, não uma sugestão de reduzir ou trocar o ativo.</p>`;
     }
   }
   return html;
@@ -1946,7 +1955,7 @@ function agentAnswer(raw){
     if(!db.debts.length) return 'Você não tem dívidas cadastradas na aba Patrimônio.';
     const extra = db.settings.debtExtra||0;
     const aval = debtSim('aval', extra);
-    if(!aval || !aval.ok) return 'Com as parcelas e o valor extra atuais, suas dívidas não se quitam em prazo razoável — os juros estão superando os pagamentos. Vale revisar em Patrimônio → Estratégia de quitação.';
+    if(!aval || !aval.ok) return 'Com as parcelas e o valor extra atuais, suas dívidas não se quitam em prazo razoável: os juros estão superando os pagamentos. Vale revisar em Patrimônio → Estratégia de quitação.';
     return 'Pela estratégia avalanche (prioriza o maior custo efetivo), com '+fmt(extra)+'/mês extra, suas dívidas se encerram em cerca de <b>'+aval.months+' meses</b>, pagando ≈ '+fmt(aval.juros)+' em juros no total. Veja mais em Patrimônio → Estratégia de quitação.';
   }
   if(/divida|financiamento|emprestimo/.test(qn)){
@@ -1959,7 +1968,7 @@ function agentAnswer(raw){
     const custo = costOfLiving();
     if(custo<=0) return 'Lance despesas de pelo menos um mês para eu calcular sua reserva ideal.';
     const atual = efCurrent(), metaM = db.settings.ef.months||6, meses = atual/custo;
-    return 'Você tem '+fmt(atual)+' guardados — equivalente a <b>'+nMeses(meses)+'</b> do seu custo de vida médio ('+fmt(custo)+'). Sua meta é '+metaM+' meses.';
+    return 'Você tem '+fmt(atual)+' guardados, o equivalente a <b>'+nMeses(meses)+'</b> do seu custo de vida médio ('+fmt(custo)+'). Sua meta é '+metaM+' meses.';
   }
   if(/poup|economiz/.test(qn)){
     const h = healthMetrics();
@@ -2082,7 +2091,7 @@ async function aiTestConn(){
     });
     const j = await r.json();
     if(!r.ok) throw new Error(j.error || ('HTTP '+r.status));
-    aiStatus.textContent = '✓ Conectado — Claude respondeu certinho.';
+    aiStatus.textContent = '✓ Conectado. O Claude respondeu certinho.';
   }catch(e){
     aiStatus.textContent = '⚠ Erro: '+(e.message||'falha desconhecida')+'. Confira se o secret ANTHROPIC_API_KEY está configurado no Worker.';
   }
@@ -2475,6 +2484,8 @@ function paintNews(el, items){
 }
 async function renderNews(){
   const el = document.getElementById('dicaBox'); if(!el) return;
+  newsChk.checked = !db.settings.hideNews;
+  if(db.settings.hideNews){ el.style.display = 'none'; return; }
   const now = Date.now();
   if(newsCache){ paintNews(el, newsCache); if(now-newsCacheAt < NEWS_TTL) return; }
   if(newsBusy) return;
@@ -2860,7 +2871,7 @@ function limparLancFixas(){
   const total = alvos.reduce((s,t)=>s+(t.type==='receita'?t.amount:-t.amount), 0);
   const msg = alvos.length+' lançamento(s) foram criados automaticamente pelas contas fixas e ainda mexem no seu saldo.'
     + '\n\nApagar todos? O saldo vai variar em '+fmt(-total)+'.'
-    + '\n\nAs contas fixas continuam cadastradas — só deixam de virar lançamento.';
+    + '\n\nAs contas fixas continuam cadastradas, só deixam de virar lançamento.';
   if(!confirm(msg)) return;
   const ids = new Set(alvos.map(t=>t.id));
   db.transactions = db.transactions.filter(t=>!ids.has(t.id));
@@ -3008,7 +3019,7 @@ function custoHint(info, px, qtyEl, totEl){
   const qty = parseFloat(qtyEl.value)||0, pago = parseFloat(totEl.value)||0;
   if(!px || !(qty>0)){ info.textContent = ''; return; }
   const hoje = qty*px;
-  let t = 'Cotação agora '+fmt(px)+' — essa quantidade vale '+fmt(hoje)+' hoje.';
+  let t = 'Cotação agora '+fmt(px)+'. Essa quantidade vale '+fmt(hoje)+' hoje.';
   if(totEl.dataset.auto==='1') t += ' Preenchi com o valor de hoje: troque pelo que você pagou de verdade.';
   else if(pago>0){ const r = (hoje-pago)/pago*100; t += ' Rentabilidade: '+(r>=0?'+':'')+r.toFixed(1).replace('.',',')+'%.'; }
   info.textContent = t;
@@ -3196,13 +3207,13 @@ function exportIRStatement(){
     @media print{ .noprint{display:none} body{margin:0} }
   </style></head><body>
     <h1>Demonstrativo de Investimentos</h1>
-    <div class="gen">Gerado pelo Saldo em ${hoje} — posição do momento da emissão</div>
+    <div class="gen">Gerado pelo Saldo em ${hoje}, com a posição do momento da emissão</div>
     <div class="warn">⚠ <b>Isso não é orientação tributária.</b> É um resumo organizado a partir dos seus lançamentos manuais no app, para ajudar você (ou seu contador) a preencher a Ficha de Bens e Direitos.
-      A coluna <b>"Valor de aquisição"</b> é o que normalmente vai no campo "Situação em 31/12" — o valor de mercado atual é só informativo, não costuma entrar nessa ficha.
+      A coluna <b>"Valor de aquisição"</b> é o que normalmente vai no campo "Situação em 31/12". O valor de mercado atual é só informativo, não costuma entrar nessa ficha.
       Aplicações de renda fixa do <b>mesmo título</b> (mesmo produto, banco, indexador e taxa) aparecem somadas numa linha só, com cada aplicação listada. Preencha o banco no cadastro do ativo para que títulos de bancos diferentes não se juntem.
       Os <b>códigos são sugestões</b> e podem mudar de um ano para o outro: confira sempre no programa oficial da Receita Federal do ano da sua declaração.
       Para o campo "Situação em 31/12 do ano anterior", use o que você já declarou no ano passado (o próprio programa da Receita costuma trazer isso pronto).
-      Para ganho de capital de ativos <b>vendidos</b> durante o ano e para conferência oficial dos rendimentos, use o <b>Informe de Rendimentos</b> que sua corretora/banco é obrigada a fornecer — ele é a fonte oficial, este demonstrativo é só um organizador.</div>
+      Para ganho de capital de ativos <b>vendidos</b> durante o ano e para conferência oficial dos rendimentos, use o <b>Informe de Rendimentos</b> que sua corretora/banco é obrigada a fornecer. Ele é a fonte oficial, este demonstrativo é só um organizador.</div>
     ${list.length ? `<table><thead><tr><th>Código</th><th>Tipo</th><th>Ativo</th><th class="r">Valor de aquisição</th><th class="r">Valor atual (informativo)</th></tr></thead>
       <tbody>${rows}</tbody>
       <tfoot><tr><td colspan="3">Total</td><td class="r">${fmt(totCusto)}</td><td class="r">${fmt(totAtual)}</td></tr></tfoot></table>`
@@ -3745,7 +3756,7 @@ function renderDebtStrategy(){
   let html = '<div style="margin-bottom:10px"><b style="font-size:.88rem">Ranking por custo (CET)</b><div class="muted" style="font-size:.75rem">CET é o custo efetivo total: juros mais taxas e seguros do contrato.</div>'
     + rank.map((d,i)=>`<div class="row"><div class="grow"><div class="t1">${esc(d.name)}</div>
         <div class="t2">saldo ${fmt(d.balance)}${d.installment?' · parcela '+fmt(d.installment):''}</div></div>
-        <span class="pill ${i===0&&d.rateMonthly?'late':'ok'}">${d.rateMonthly?('CET '+String(d.rateMonthly).replace('.',',')+'% a.m.'+(i===0?' — quite primeiro':'')):'sem CET informado'}</span></div>`).join('')
+        <span class="pill ${i===0&&d.rateMonthly?'late':'ok'}">${d.rateMonthly?('CET '+String(d.rateMonthly).replace('.',',')+'% a.m.'+(i===0?' · quite primeiro':'')):'sem CET informado'}</span></div>`).join('')
     + '</div>';
   const extra = db.settings.debtExtra||0;
   const snow = debtSim('snow', extra), aval = debtSim('aval', extra);
@@ -3758,11 +3769,11 @@ function renderDebtStrategy(){
       + linha('Bola de neve', snow, 'quita primeiro a menor dívida: vitórias rápidas, mais motivação')
       + linha('Avalanche', aval, 'quita primeiro o maior CET: paga menos juros')
       + `<p style="font-size:.85rem;margin-top:8px">${
-          !snow.ok||!aval.ok ? '⚠ Com as parcelas atuais, as dívidas não se quitam em 50 anos — os juros superam os pagamentos. Priorize renegociar o maior CET.'
+          !snow.ok||!aval.ok ? '⚠ Com as parcelas atuais, as dívidas não se quitam em 50 anos: os juros superam os pagamentos. Priorize renegociar o maior CET.'
           : eco>1 ? 'A <b>avalanche economiza '+fmt(eco)+'</b> em juros'+(snow.months>aval.months?' e termina '+nMeses(snow.months-aval.months)+' antes':'')+'. Use a bola de neve só se precisar das vitórias rápidas para manter a disciplina.'
           : 'As duas estratégias empatam no seu caso. Escolha a que te motivar mais.'}</p>`;
   }
-  if(semDados.length) html += `<p class="muted" style="font-size:.75rem">⚠ ${semDados.map(d=>esc(d.name)).join(', ')}: sem parcela e/ou CET — ficam fora da simulação. Edite a dívida e preencha com os dados do contrato.</p>`;
+  if(semDados.length) html += `<p class="muted" style="font-size:.75rem">⚠ ${semDados.map(d=>esc(d.name)).join(', ')}: sem parcela e/ou CET, ficam fora da simulação. Edite a dívida e preencha com os dados do contrato.</p>`;
   dsBody.innerHTML = html;
 }
 function renderNW(){
@@ -3822,7 +3833,7 @@ function renderNW(){
       {name:'Passivos', color:'#dc2626', vals:yms.map(m=>db.nwHistory[m].debts*fat(m))}
     ];
     const notaReal = real
-      ? (ipcaFat ? ' Valores corrigidos pelo IPCA para reais de hoje'+(Object.keys(ipcaFat).length?' (dados oficiais do BCB; meses sem dado usam o IPCA esperado).':' (IPCA esperado — API do BCB indisponível).') : ' Carregando IPCA oficial do BCB...')
+      ? (ipcaFat ? ' Valores corrigidos pelo IPCA para reais de hoje'+(Object.keys(ipcaFat).length?' (dados oficiais do BCB; meses sem dado usam o IPCA esperado).':' (IPCA esperado, o BCB não respondeu).') : ' Carregando IPCA oficial do BCB...')
       : '';
     nwChart.innerHTML = svgLineChart(dates, series) + chartLegend(series)
       + `<p class="muted" style="font-size:.75rem;margin-top:6px">Snapshot mensal automático registrado desde ${monthName(yms[0]).toLowerCase()}. Meses passados não são recalculados.${notaReal}</p>`;
@@ -3958,7 +3969,7 @@ function renderScore(){
   }
   scoreBody.innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px">
-      <div style="font-size:2.6rem;font-weight:800">${h.score}</div>
+      <div style="font-size:2.8rem;font-family:var(--serif);font-weight:400;line-height:1">${h.score}</div>
       <div><span class="pill ${cls}">${lbl}</span>
         <div class="muted" style="font-size:.78rem;margin-top:4px">Base: média de ${h.base.length} ${h.base.length>1?'meses fechados':'mês'} · renda ${fmt(h.inc)}</div></div>
     </div>
@@ -4042,7 +4053,7 @@ function renderFire(){
   const anoAlvo = new Date().getFullYear() + Math.ceil(f.months/12);
   let quando;
   if(f.start>=f.alvo) quando = 'Você já atingiu a independência financeira!';
-  else if(!f.atingivel) quando = '⚠ Com aporte de '+fmt(f.aporte)+'/mês, o alvo não é atingido nem em 100 anos — aumente o aporte ou ajuste o alvo.';
+  else if(!f.atingivel) quando = '⚠ Com aporte de '+fmt(f.aporte)+'/mês, o alvo não é atingido nem em 100 anos. Aumente o aporte ou ajuste o alvo.';
   else quando = 'Faltam <b>'+[anos?anos+' '+(anos===1?'ano':'anos'):'', meses?nMeses(meses):''].filter(Boolean).join(' e ')+'</b>, por volta de <b>'+anoAlvo+'</b>.';
   let chart='';
   if(f.atingivel && f.start<f.alvo && f.points.length>=2){
@@ -4056,7 +4067,7 @@ function renderFire(){
   const est = portfolioRealReturnEst();
   let estHtml = '';
   if(est) estHtml = `<p style="font-size:.85rem;margin:6px 0">Pela composição da sua carteira, o retorno real estimado é <b>~${est.est.toFixed(1).replace('.',',')}% a.a.</b>
-    <span class="muted">(estimativa cobre ${(est.cobertura*100).toFixed(0)}% da carteira — renda variável fica de fora${est.needCdi?'; carregando CDI atual do BCB...':''})</span>
+    <span class="muted">(estimativa cobre ${(est.cobertura*100).toFixed(0)}% da carteira; renda variável fica de fora${est.needCdi?'; carregando CDI atual do BCB...':''})</span>
     <button class="btn sm ghost" onclick="fiUseEst()">Usar no cálculo</button></p>`;
   fiBody.innerHTML = `
     <div class="cards" style="margin-top:10px">
@@ -4068,7 +4079,7 @@ function renderFire(){
     ${estHtml}
     <p style="font-size:.92rem;margin:6px 0">${quando}</p>
     ${chart}
-    <p class="muted" style="font-size:.75rem;margin-top:6px">"Investido hoje" e "renda passiva" vêm da sua carteira na aba Investimentos (${db.investments.length} ativo(s)) — renda passiva = carteira × taxa de retirada ÷ 12. Alvo = renda anual desejada ÷ taxa segura de retirada (${String(f.swr).replace('.',',')}%). Retorno de ${String(f.ret).replace('.',',')}% a.a. é <b>real</b> (acima da inflação) — valores em poder de compra de hoje. Simulação, não garantia.</p>`;
+    <p class="muted" style="font-size:.75rem;margin-top:6px">"Investido hoje" e "renda passiva" vêm da sua carteira na aba Investimentos (${db.investments.length} ativo(s)). Renda passiva = carteira × taxa de retirada ÷ 12. Alvo = renda anual desejada ÷ taxa segura de retirada (${String(f.swr).replace('.',',')}%). Retorno de ${String(f.ret).replace('.',',')}% a.a. é <b>real</b> (acima da inflação), em valores de hoje. Simulação, não garantia.</p>`;
 }
 
 // ===== limpeza do recurso descontinuado de "arquivo vinculado" =====
@@ -4299,13 +4310,13 @@ async function cloudCreate(){
       method:'POST', headers: {Authorization:'token '+tok, Accept:'application/vnd.github+json', 'Content-Type':'application/json'},
       body: JSON.stringify({description:'Saldo — dados (privado)', public:false, files:{[CLOUD_FILE]:{content}}})
     });
-    if(r.status===401) throw new Error('Token inválido — confira se copiou certo e marcou o escopo "gist".');
+    if(r.status===401) throw new Error('Token inválido. Confira se copiou certo e marcou o escopo "gist".');
     if(!r.ok) throw new Error('Erro '+r.status+' ao criar a sincronização.');
     const j = await r.json();
     cloudCfg = {token:tok, gistId:j.id, pass: pass||undefined, lastSync:new Date().toISOString()};
     saveCloudCfg();
     renderCloudUI();
-    cloudStatus.textContent = (pass ? '✓ Criado com criptografia! ' : '✓ Criado (sem criptografia). ')+'ID de sincronização: '+j.id+' — cole esse ID (e um token'+(pass?' + a mesma senha':'')+') no seu celular para conectar.';
+    cloudStatus.textContent = (pass ? '✓ Criado com criptografia! ' : '✓ Criado (sem criptografia). ')+'ID de sincronização: '+j.id+'. Cole esse ID (e um token'+(pass?' + a mesma senha':'')+') no seu celular para conectar.';
   }catch(e){ cloudStatus.textContent = '⚠ '+e.message; }
 }
 async function cloudJoin(){
@@ -4341,7 +4352,7 @@ function renderCloudUI(){
   if(document.getElementById('btnCloudEnc')) btnCloudEnc.style.display = (connected && !cloudCfg.pass) ? '' : 'none';
   if(connected && !cloudBusy){
     cloudStatus.textContent = '✓ Conectado (ID: '+cloudCfg.gistId+')'+(cloudCfg.pass?' · 🔒 criptografado':' · ⚠ sem criptografia')+
-      (cloudCfg.lastSync ? ' — última sincronização às '+new Date(cloudCfg.lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '');
+      (cloudCfg.lastSync ? ' · última sincronização às '+new Date(cloudCfg.lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '');
   }
 }
 async function initCloud(){
@@ -4561,7 +4572,7 @@ function renderBankNotice(){
     partes.push('<b>'+pendingBankRows.length+' lançamento(s) novo(s) no banco.</b>');
   if(lastBankAccounts.length){
     partes.push('Saldo no banco: <b>'+fmt(saldoBanco)+'</b>'
-      + (difere ? ' — no app está '+fmt(noApp)+'.' : ' — bate com o app.'));
+      + (difere ? '. No app está '+fmt(noApp)+'.' : ', igual ao app.'));
   }
   el.innerHTML = partes.join(' ')
     + (pendingBankRows.length ? '<button class="btn" onclick="revisarPendentes()">Revisar</button>' : '')
@@ -4632,7 +4643,7 @@ function applyBankReconcile(){
   appAcc.initial = (appAcc.initial||0) + diff;
   save(); renderAll();
   dlgBankReconcile.close();
-  alert('Saldo ajustado — a conta "'+appAcc.name+'" agora fecha em '+fmt(total)+'.');
+  alert('Saldo ajustado: a conta "'+appAcc.name+'" agora fecha em '+fmt(total)+'.');
 }
 
 // ===== importação de extrato (OFX / CSV / PDF) =====
@@ -4967,7 +4978,7 @@ async function handleImportFile(input){
       const rows = await parsePDF(file, kind);
       startReview(rows);
     } else {
-      impFileStatus.textContent = '⚠ Formato não reconhecido — use .ofx, .csv ou .pdf.';
+      impFileStatus.textContent = '⚠ Formato não reconhecido. Use .ofx, .csv ou .pdf.';
     }
   }catch(e){ impFileStatus.textContent = '⚠ '+(e.message||'Erro ao ler o arquivo.'); }
 }
@@ -5048,7 +5059,7 @@ function classifyImpRows(){
       r.toAcc = cartoes.length===1 ? cartoes[0].id : '';
       r.motivo = cartoes.length
         ? 'pagamento de fatura'
-        : 'pagamento de fatura — cadastre o cartão como conta primeiro';
+        : 'pagamento de fatura: cadastre o cartão como conta primeiro';
     }
   }
 }
@@ -5547,7 +5558,7 @@ function renderBudgets(){
         <span class="c-n" style="font-weight:500">${esc(c)}</span>
         <span class="c-bar"><span class="ptrack" style="display:block"><i style="width:${pct.toFixed(1)}%;background:${cor}"></i>${pc.day?`<u style="left:${(pc.frac*100).toFixed(1)}%"></u>`:''}</span></span>
         <span class="c-sl r mut amt">${fmtI(u)} / ${fmtI(l)}</span>
-        <span class="c-pd r amt" style="color:${alerta?'var(--red)':'var(--muted)'}">${alerta&&resta>=0?'<span class="om">acima do ritmo — </span>':''}${pd}</span>
+        <span class="c-pd r amt" style="color:${alerta?'var(--red)':'var(--muted)'}">${alerta&&resta>=0?'<span class="om">acima do ritmo · </span>':''}${pd}</span>
         <span class="c-x">${actBtn('del', `delBudget('${esc(c)}')`, 'Remover limite')}</span>
       </div>`;
     }).join('')
