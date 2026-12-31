@@ -27,6 +27,7 @@ chk('transacao marca cartao como CREDIT', tCard.accountType === 'CREDIT');
 chk('conta corrente marcada como BANK', mapPluggyTransaction({ id: 'p2', date: '2026-07-10', description: 'PAGAMENTO FATURA', amount: 1200, type: 'DEBIT' }, accCor).accountType === 'BANK');
 chk('sem conta informada nao quebra', mapPluggyTransaction({ id: 'p3', date: '2026-07-01', amount: 5, type: 'DEBIT' }).accountId === null);
 chk('conta mapeada expoe o tipo', mapPluggyAccount(accCC).tipo === 'CREDIT');
+chk('conta leva o nome do banco (sem banco = null)', mapPluggyAccount(accCC, 'Itaú').banco === 'Itaú' && mapPluggyAccount(accCC).banco === null);
 chk('saldo preservado', mapPluggyAccount({ id: 'a4', name: 'X', balance: -300.25 }).saldo === -300.25);
 
 // ---- mapPluggyInvestment ----

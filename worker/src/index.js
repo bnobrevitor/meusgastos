@@ -43,8 +43,8 @@ function accountLabel(a) {
   return a.name || a.marketingName || 'Conta';
 }
 
-function mapPluggyAccount(a) {
-  return { id: a.id, nome: accountLabel(a), saldo: a.balance, tipo: a.type || null };
+function mapPluggyAccount(a, banco = null) {
+  return { id: a.id, nome: accountLabel(a), saldo: a.balance, tipo: a.type || null, banco };
 }
 
 // posição de investimento já em reais (rate = cotação da moeda de origem; 1 para BRL)
@@ -190,8 +190,14 @@ async function fetchAllBankData(env) {
   for (const itemId of itemIds) {
     const accResp = await pluggyGet(`/accounts?itemId=${encodeURIComponent(itemId)}`, apiKey);
     const accs = accResp.results || [];
+    // nome do banco (a conta sozinha vem só "Conta Corrente"); sem ele a sincronização segue
+    let banco = null;
+    if (accs.length) {
+      try { banco = ((await pluggyGet(`/items/${encodeURIComponent(itemId)}`, apiKey)).connector || {}).name || null; }
+      catch (e) { console.warn('item ' + itemId.slice(0, 8) + ': sem nome do banco (' + e.message + ')'); }
+    }
     for (const acc of accs) {
-      accounts.push(mapPluggyAccount(acc));
+      accounts.push(mapPluggyAccount(acc, banco));
       const txs = await fetchTransactionsSince(acc.id, apiKey, from);
       for (const t of txs) transactions.push(mapPluggyTransaction(t, acc));
     }
