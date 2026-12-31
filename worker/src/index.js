@@ -63,9 +63,15 @@ function mapPluggyInvestment(i, itemId, rate = 1) {
 async function rateToBRL(cur, cache) {
   if (!cur || cur === 'BRL') return 1;
   if (cache[cur]) return cache[cur];
-  // duas fontes: a awesomeapi às vezes recusa pedidos vindos do Cloudflare
+  // PTAX do Bacen (último fechamento dos últimos 10 dias, cobre fim de semana e feriado);
+  // a segunda fonte só entra se o Bacen estiver fora do ar
+  const d = dt => String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0') + '-' + dt.getUTCFullYear();
+  const hoje = new Date();
+  const ptax = 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)'
+    + "?@moeda='" + encodeURIComponent(cur) + "'&@dataInicial='" + d(new Date(hoje - 10 * 86400000)) + "'&@dataFinalCotacao='" + d(hoje) + "'"
+    + '&$format=json&$select=cotacaoVenda,tipoBoletim';
   const fontes = [
-    ['https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(cur) + '-BRL', j => j[cur + 'BRL'] && j[cur + 'BRL'].bid],
+    [ptax, j => { const v = (j.value || []).filter(x => x.tipoBoletim === 'Fechamento'); return (v[v.length - 1] || (j.value || []).slice(-1)[0] || {}).cotacaoVenda; }],
     ['https://open.er-api.com/v6/latest/' + encodeURIComponent(cur), j => j.rates && j.rates.BRL],
   ];
   for (const [url, pega] of fontes) {
@@ -328,4 +334,4 @@ async function handleRequest(request, env) {
 }
 
 export default { fetch: handleRequest };
-export { mapPluggyTransaction, mapPluggyAccount, mapPluggyInvestment, isAuthorized, pluggyCreateConnectToken };
+export { mapPluggyTransaction, mapPluggyAccount, mapPluggyInvestment, rateToBRL, isAuthorized, pluggyCreateConnectToken };
