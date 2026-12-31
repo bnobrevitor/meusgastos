@@ -495,6 +495,7 @@
   .onb-n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--rule)}
   .onb-step.ok .onb-n{background:var(--green-bg);color:var(--green);border-color:transparent}
   .onb-n svg{width:14px;height:14px}
+  @media(min-width:941px){ #fSearch{display:none} }
   .kick-lnk{color:inherit;text-decoration:none} .kick-lnk:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
   @media(min-width:941px){ .fxg .nm-c .t2.late{display:none} }
   /* o reset *{margin:0} tirava o margin:auto padrão e as janelas abriam no canto */
@@ -508,7 +509,7 @@
   .banner{border-radius:6px}
 
   /* tabelas em grade (lançamentos, orçamento, ativos) */
-  .tgrid{display:grid;align-items:center;column-gap:14px;font-variant-numeric:tabular-nums}
+  .tgrid{display:grid;align-items:center;column-gap:14px}
   .thd{font-size:12px;color:var(--dim);padding:8px 0;border-bottom:1px solid var(--rule)}
   .tbd{font-size:14px;padding:11px 0;border-bottom:1px solid var(--line)}
   .tbd.tap{cursor:pointer}
@@ -762,6 +763,7 @@
       <select id="fAcc" class="pillsel" onchange="renderTx()"></select>
       <input id="fSearch" class="pillsel" placeholder="Buscar em todos os meses..." oninput="renderTx()">
       <span style="flex:1"></span>
+      <button type="button" class="menu-btn" id="btnBankQuick" onclick="syncBankData()" title="Atualizar do banco" aria-label="Atualizar do banco" style="display:none;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg></button>
       <div class="menu" id="menuTx" style="flex:none;min-width:0">
         <button type="button" class="menu-btn" onclick="toggleMenu('menuTx')" title="Mais ações" aria-label="Mais ações">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="12" cy="19" r="1.7"></circle></svg>
@@ -850,11 +852,6 @@
           <option value="3" selected>3 meses</option>
           <option value="6">6 meses</option>
           <option value="12">12 meses</option>
-        </select>
-        <select id="cGran" onchange="buildChart()">
-          <option value="d">Dia a dia</option>
-          <option value="s">Semanal</option>
-          <option value="m">Mês a mês</option>
         </select>
         <select id="cType" onchange="buildChart()">
           <option value="">Todos os tipos</option>
@@ -997,7 +994,7 @@
       <div id="agentCatAlerts"></div>
     </div>
     <div class="panel">
-      <h2>Carteira — alocação e concentração</h2>
+      <h2>Carteira: alocação e concentração</h2>
       <div id="agentInvAlloc"></div>
       <p class="muted" style="font-size:.75rem;margin-top:10px">Só descreve como sua carteira está distribuída hoje. O agente não sugere comprar, vender ou trocar nenhum ativo.</p>
     </div>
@@ -1061,7 +1058,7 @@
         </select></div>
     </div>
     <p class="muted" style="font-size:.78rem;margin:-2px 0 4px">Não mexe no seu saldo: fica como previsão até o pagamento aparecer no extrato. Aí o app marca como paga sozinho.</p>
-    <div><label>Streaming / assinatura — opcional</label>
+    <div><label>Streaming / assinatura, opcional</label>
       <select id="rStream" onchange="pickStream()"></select></div>
     <div><label>Nome</label><input id="rName" placeholder="Ex.: Aluguel, Netflix, Salário" required></div>
     <div class="g2">
@@ -1072,7 +1069,7 @@
       <div><label>Categoria</label><select id="rCat"></select></div>
       <div><label>Conta de pagamento</label><select id="rAcc"></select></div>
     </div>
-    <div id="rSinceWrap"><label>Repetir desde — se já existia antes de você usar o app</label><input id="rSince" type="month"></div>
+    <div id="rSinceWrap"><label>Repetir desde (se já existia antes de você usar o app)</label><input id="rSince" type="month"></div>
     <div class="actions">
       <button type="button" class="btn danger" id="recDelBtn" style="margin-right:auto;display:none" onclick="dlgRec.close();delRec(editingRecId)">Excluir</button>
       <button type="button" class="btn ghost" onclick="dlgRec.close()">Cancelar</button>
@@ -1181,7 +1178,7 @@
 <!-- DIALOG: bem -->
 <dialog id="dlgAsset">
   <form method="dialog" onsubmit="return saveAssetF(event)">
-    <h3>Novo bem</h3>
+    <h3 id="asDlgTitle">Novo bem</h3>
     <div><label>Nome</label><input id="asName" placeholder="Ex.: Apartamento, Honda Civic" required></div>
     <div class="g2">
       <div><label>Tipo</label>
@@ -1202,7 +1199,7 @@
 <!-- DIALOG: dívida -->
 <dialog id="dlgDebt">
   <form method="dialog" onsubmit="return saveDebtF(event)">
-    <h3>Nova dívida</h3>
+    <h3 id="dtDlgTitle">Nova dívida</h3>
     <div><label>Nome</label><input id="dtName" placeholder="Ex.: Financiamento do apartamento" required></div>
     <div class="g2">
       <div><label>Tipo</label>
@@ -1215,8 +1212,8 @@
       <div><label>Saldo devedor (R$)</label><input id="dtBalance" type="number" step="any" min="0.01" required inputmode="decimal"></div>
     </div>
     <div class="g2">
-      <div><label>Parcela mensal (R$) — opcional</label><input id="dtInstallment" type="number" step="any" min="0" inputmode="decimal"></div>
-      <div><label>Parcelas restantes — opcional</label><input id="dtRemaining" type="number" min="0" inputmode="numeric"></div>
+      <div><label>Parcela mensal (R$), opcional</label><input id="dtInstallment" type="number" step="any" min="0" inputmode="decimal"></div>
+      <div><label>Parcelas restantes, opcional</label><input id="dtRemaining" type="number" min="0" inputmode="numeric"></div>
     </div>
     <div><label>CET (% ao mês, juros + taxas), opcional</label><input id="dtRate" type="number" step="any" min="0" inputmode="decimal"></div>
     <div class="actions">
@@ -1256,7 +1253,7 @@
       <div id="impCsvFieldsInv" class="g2" style="display:none">
         <div><label>Data</label><select id="mapDateI"></select></div>
         <div><label>Ativo (ticker)</label><select id="mapTicker"></select></div>
-        <div><label>Operação (compra/venda) — opcional</label><select id="mapOp"></select></div>
+        <div><label>Operação (compra/venda), opcional</label><select id="mapOp"></select></div>
         <div><label>Quantidade</label><select id="mapQty"></select></div>
         <div><label>Preço</label><select id="mapPrice"></select></div>
       </div>
@@ -1332,7 +1329,7 @@
     <p class="muted" id="cloudStatus" style="font-size:.8rem"></p>
     <div id="cloudSetup" style="display:flex;flex-direction:column;gap:8px">
       <input id="ghTok" placeholder="Cole seu token do GitHub (escopo gist)">
-      <input id="cloudPass" type="password" placeholder="Senha de criptografia (recomendado — só você sabe)">
+      <input id="cloudPass" type="password" placeholder="Senha de criptografia (recomendado, só você sabe)">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" onclick="cloudCreate()">Criar sincronização nova</button>
       </div>
@@ -2034,7 +2031,7 @@ function renderAiCfg(){
   if(showSetup && document.activeElement!==twelveDataToken) twelveDataToken.value = twelveDataForceSetup ? '' : (db.settings.twelveDataToken||'');
   const help = document.getElementById('aiHelpText');
   if(help && cfg.enabled && !(bankCfg().url && bankCfg().token)){
-    aiStatus.textContent = '⚠ Configure a conexão bancária primeiro (Backup → Conexão bancária em tempo real) — o agente usa o mesmo Worker.';
+    aiStatus.textContent = '⚠ Configure a conexão bancária primeiro (menu do avatar, em Conexão bancária). O assistente usa o mesmo Worker.';
   }
 }
 function saveTwelveDataToken(){
@@ -2058,7 +2055,7 @@ function aiSaveCfg(){
 }
 async function aiTestConn(){
   if(!bankCfg().url || !bankCfg().token){
-    aiStatus.textContent = '⚠ Configure a conexão bancária primeiro (Backup → Conexão bancária em tempo real) — o agente usa o mesmo Worker.';
+    aiStatus.textContent = '⚠ Configure a conexão bancária primeiro (menu do avatar, em Conexão bancária). O assistente usa o mesmo Worker.';
     return;
   }
   aiStatus.textContent = 'Testando conexão com '+bankCfg().url+'/agent ...';
@@ -2987,7 +2984,7 @@ async function quoteCriptoForm(){
       formPxCripto = j[id].brl;
       updCriptoTotal();
     } else iCInfo.textContent = '"'+sym+'" não encontrada na CoinGecko.';
-  }catch(e){ iCInfo.textContent = 'Sem conexão para buscar a cotação — preencha o valor manualmente.'; }
+  }catch(e){ iCInfo.textContent = 'Sem conexão para buscar a cotação. Preencha o valor à mão.'; }
 }
 // O valor pago é o SEU custo, não o preço de agora. A cotação só pré-preenche a caixa enquanto
 // ela está vazia ou ainda com o valor que o próprio app pôs (dataset.auto); depois que você
@@ -3028,7 +3025,7 @@ async function quoteB3Form(){
       formPxB3 = q.regularMarketPrice;
       updB3Total();
     } else iB3Info.textContent = '"'+tk+'" não encontrado na brapi.';
-  }catch(e){ iB3Info.textContent = 'Sem conexão para buscar a cotação — preencha o valor manualmente.'; }
+  }catch(e){ iB3Info.textContent = 'Sem conexão para buscar a cotação. Preencha o valor à mão.'; }
 }
 function updB3Total(){ preencheCusto(iAvg, formPxB3, iQty); custoHint(iB3Info, formPxB3, iQty, iAvg); }
 function saveInv(e){
@@ -3440,7 +3437,8 @@ async function buildChart(force){
     cStatus.textContent = 'Carregando histórico...';
     const months = +cPeriod.value;
     const fromISO = isoAddMonths(todayISO(), -months);
-    const dates = sampleDates(fromISO, cGran.value);
+    // granularidade pelo período (era mais um seletor): até 3 meses dia a dia, até 12 semanal
+    const dates = sampleDates(fromISO, months<=3 ? 'd' : months<=12 ? 's' : 'm');
     const warns=[], hist={};
     await Promise.all(invs.map(async inv=>{
       const key = inv.id+':'+months;
@@ -3622,42 +3620,52 @@ function snapshotNW(){
   const t = nwTotals();
   db.nwHistory[nowYM()] = {cash:t.cash+t.cardCredit, invest:t.invest, bens:t.bens, debts:t.debts, net:t.net};
 }
-function openAssetDialog(){ asName.value=''; asKind.value='imovel'; asValue.value=''; dlgAsset.showModal(); }
+// a mesma janela cadastra e edita (antes editar era uma caixinha do navegador só com o valor)
+let editingAssetId = null, editingDebtId = null;
+function openAssetDialog(id){
+  const b = id ? db.assetsFixed.find(x=>x.id===id) : null;
+  editingAssetId = b ? b.id : null;
+  asDlgTitle.textContent = b ? 'Editar bem' : 'Novo bem';
+  asName.value = b ? b.name : ''; asKind.value = b ? b.kind : 'imovel'; asValue.value = b ? b.value : '';
+  dlgAsset.showModal();
+}
 function saveAssetF(e){
   e.preventDefault();
-  db.assetsFixed.push({id:uid(), name:asName.value.trim(), kind:asKind.value, value:parseFloat(asValue.value)});
+  const dados = {name:asName.value.trim(), kind:asKind.value, value:parseFloat(asValue.value)};
+  const b = editingAssetId && db.assetsFixed.find(x=>x.id===editingAssetId);
+  if(b) Object.assign(b, dados); else db.assetsFixed.push({id:uid(), ...dados});
   dlgAsset.close(); save(); return false;
 }
-function editAssetF(id){
-  const b = db.assetsFixed.find(x=>x.id===id); if(!b) return;
-  const v = parseFloat((prompt('Valor atual estimado de "'+b.name+'":', b.value)||'').replace(',','.'));
-  if(!v || isNaN(v) || v<=0) return;
-  b.value = v; save();
-}
+const editAssetF = id => openAssetDialog(id);
 function delAssetF(id){
   if(!confirm('Excluir este bem?')) return;
   db.assetsFixed = db.assetsFixed.filter(x=>x.id!==id); save();
 }
-function openDebtDialog(){
-  dtName.value=''; dtKind.value='financiamento'; dtBalance.value=''; dtInstallment.value=''; dtRemaining.value=''; dtRate.value='';
+function openDebtDialog(id){
+  const d = id ? db.debts.find(x=>x.id===id) : null;
+  editingDebtId = d ? d.id : null;
+  dtDlgTitle.textContent = d ? 'Editar dívida' : 'Nova dívida';
+  dtName.value = d ? d.name : ''; dtKind.value = d ? d.kind : 'financiamento'; dtBalance.value = d ? d.balance : '';
+  dtInstallment.value = d && d.installment || ''; dtRemaining.value = d && d.remaining || ''; dtRate.value = d && d.rateMonthly || '';
+  dtBalance.min = d ? '0' : '0.01';   // editando, saldo 0 = quitou
   dlgDebt.showModal();
 }
 function saveDebtF(e){
   e.preventDefault();
-  db.debts.push({ id:uid(), name:dtName.value.trim(), kind:dtKind.value,
+  const dados = { name:dtName.value.trim(), kind:dtKind.value,
     balance:parseFloat(dtBalance.value),
     installment:parseFloat(dtInstallment.value)||null,
     remaining:parseInt(dtRemaining.value)||null,
-    rateMonthly:parseFloat(dtRate.value)||null });
+    rateMonthly:parseFloat(dtRate.value)||null };
+  const d = editingDebtId && db.debts.find(x=>x.id===editingDebtId);
+  if(d && dados.balance===0){
+    if(!confirm('Saldo zerado: quitar e excluir esta dívida?')) return false;
+    db.debts = db.debts.filter(x=>x.id!==d.id);
+  } else if(d) Object.assign(d, dados);
+  else db.debts.push({ id:uid(), ...dados });
   dlgDebt.close(); save(); return false;
 }
-function editDebt(id){
-  const d = db.debts.find(x=>x.id===id); if(!d) return;
-  const v = parseFloat((prompt('Saldo devedor atual de "'+d.name+'":', d.balance)||'').replace(',','.'));
-  if(v===0){ if(confirm('Saldo zerado — quitar e excluir esta dívida?')){ db.debts=db.debts.filter(x=>x.id!==id); save(); } return; }
-  if(!v || isNaN(v) || v<0) return;
-  d.balance = v; save();
-}
+const editDebt = id => openDebtDialog(id);
 function delDebt(id){
   if(!confirm('Excluir esta dívida?')) return;
   db.debts = db.debts.filter(x=>x.id!==id); save();
@@ -3732,14 +3740,14 @@ function renderDebtStrategy(){
       <span class="amt">${s.ok ? s.months+' meses' : '+50 anos'}</span>
       <span class="pill ${s.ok?'warn':'late'}">juros ${fmt(s.juros)}</span></div>`;
     html += '<b style="font-size:.88rem">Simulação com '+fmt(extra)+'/mês extra</b>'
-      + linha('Bola de neve', snow, 'quita primeiro a menor dívida — vitórias rápidas, motivação')
-      + linha('Avalanche', aval, 'quita primeiro o maior CET — matematicamente ótimo')
+      + linha('Bola de neve', snow, 'quita primeiro a menor dívida: vitórias rápidas, mais motivação')
+      + linha('Avalanche', aval, 'quita primeiro o maior CET: paga menos juros')
       + `<p style="font-size:.85rem;margin-top:8px">${
           !snow.ok||!aval.ok ? '⚠ Com as parcelas atuais, as dívidas não se quitam em 50 anos — os juros superam os pagamentos. Priorize renegociar o maior CET.'
           : eco>1 ? 'A <b>avalanche economiza '+fmt(eco)+'</b> em juros'+(snow.months>aval.months?' e termina '+nMeses(snow.months-aval.months)+' antes':'')+'. Use a bola de neve só se precisar das vitórias rápidas para manter a disciplina.'
-          : 'As duas estratégias empatam no seu caso — escolha a que te motivar mais.'}</p>`;
+          : 'As duas estratégias empatam no seu caso. Escolha a que te motivar mais.'}</p>`;
   }
-  if(semDados.length) html += `<p class="muted" style="font-size:.75rem">⚠ ${semDados.map(d=>esc(d.name)).join(', ')}: sem parcela e/ou CET — ficam fora da simulação. Exclua e cadastre de novo com os dados do contrato.</p>`;
+  if(semDados.length) html += `<p class="muted" style="font-size:.75rem">⚠ ${semDados.map(d=>esc(d.name)).join(', ')}: sem parcela e/ou CET — ficam fora da simulação. Edite a dívida e preencha com os dados do contrato.</p>`;
   dsBody.innerHTML = html;
 }
 function renderNW(){
@@ -3768,7 +3776,7 @@ function renderNW(){
     + dotRow('#4A73C4', 'Investimentos', 'valor atual da carteira', `<span class="amt">${fmt(t.invest)}</span>`)
     + (db.assetsFixed.length ? db.assetsFixed.map(b=>
         dotRow(KIND_A[b.kind][0], esc(b.name), KIND_A[b.kind][1], `<span class="amt">${fmt(b.value)}</span>`,
-          `<span class="acts">${actBtn('edit', `editAssetF('${b.id}')`, 'Atualizar valor')}${actBtn('del', `delAssetF('${b.id}')`, 'Excluir bem')}</span>`)).join('')
+          `<span class="acts">${actBtn('edit', `editAssetF('${b.id}')`, 'Editar bem')}${actBtn('del', `delAssetF('${b.id}')`, 'Excluir bem')}</span>`)).join('')
       : '<div class="empty">Cadastre imóveis, veículos e outros bens com valor estimado de mercado.</div>');
 
   const KIND_D = {financiamento:'Financiamento', emprestimo:'Empréstimo', consignado:'Consignado', outro:'Outra'};
@@ -3782,7 +3790,7 @@ function renderNW(){
                        d.rateMonthly?('CET '+String(d.rateMonthly).replace('.',',')+'% a.m.'):null].filter(Boolean).join(' · ');
         return dotRow(DEBT_COLORS[ix%DEBT_COLORS.length], esc(d.name), KIND_D[d.kind]+(extra?' · '+extra:''),
           `<span class="amt neg">− ${fmt(d.balance)}</span>`,
-          `<span class="acts">${actBtn('edit', `editDebt('${d.id}')`, 'Atualizar saldo devedor')}${actBtn('del', `delDebt('${d.id}')`, 'Excluir dívida')}</span>`);
+          `<span class="acts">${actBtn('edit', `editDebt('${d.id}')`, 'Editar dívida')}${actBtn('del', `delDebt('${d.id}')`, 'Excluir dívida')}</span>`);
       }).join('') : (negs>0.005?'':'<div class="empty">Cadastre financiamentos, empréstimos e outras dívidas com o saldo devedor atual.</div>'));
 
   nwRealChk.checked = !!db.settings.nwReal;
@@ -5085,7 +5093,7 @@ function startReview(rows){
   impReview.style.display=''; impCommitBtn.style.display='';
 }
 function renderImportReview(){
-  impCount.textContent = impRows.length+' lançamento(s) encontrado(s) — revise antes de importar';
+  impCount.textContent = impRows.length+' lançamento(s) encontrado(s). Revise antes de importar.';
   if(impRows[0].kind==='tx'){
     impTableWrap.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.82rem">'+
       '<thead><tr><th style="padding:6px"></th><th style="padding:6px;text-align:left">Data</th><th style="padding:6px;text-align:left">Descrição</th>'+
@@ -5402,6 +5410,8 @@ function txRowHTML(t){
     <span class="r amt ${cls}">${sign} ${fmtN(t.amount)}</span></div>`;
 }
 function renderTx(){
+  // com o banco configurado, atualizar fica à vista (antes só dentro do menu ⋮)
+  btnBankQuick.style.display = bankCfg().url ? '' : 'none';
   // lê a seleção ANTES de reconstruir os <option>: montar o innerHTML zera o value,
   // então guardar depois descartava justamente a categoria que o usuário acabou de escolher
   const prevCat = fCat.value, prevAcc = fAcc.value;
