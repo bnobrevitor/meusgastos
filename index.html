@@ -3044,6 +3044,13 @@ function invCur(i){
 // por isso o demonstrativo usa invCost(), com o valor atual só como informação extra.
 // Códigos são só sugestão (mudam de ano para ano) — sempre conferir no programa oficial.
 function irCode(i){
+  // posição do banco: código pela classe da Pluggy (ação/ETF, renda fixa); o resto em 'outras'
+  if(i.pluggyId){
+    const c = invClasse(i);
+    if(c==='b3') return ['31','Ações (inclusive as listadas em bolsa)'];
+    if(c==='rf') return ['45','Aplicação de renda fixa (CDB, RDB, Tesouro e outros)'];
+    return ['79','Outras aplicações e investimentos'];
+  }
   if(i.kind==='b3'){
     const isFII = /11$/.test(i.ticker||'');
     return isFII ? ['73','Fundo de investimento imobiliário'] : ['31','Ações (inclusive as listadas em bolsa)'];
@@ -3056,7 +3063,14 @@ function irDiscrim(i){
   if(i.kind==='b3') return i.qty+' unidade(s), preço médio '+fmt(i.avgPrice);
   if(i.kind==='cripto') return i.qty+' unidade(s) de '+esc(i.symbol)+', preço médio '+fmt(i.avgPrice);
   if(i.kind==='rf') return String(i.rate).replace('.',',')+' '+IDX_LBL[i.indexer]+', aplicado em '+fmtDate(i.startDate);
-  return 'Registro manual';
+  if(i.pluggyId){
+    const p = [];
+    if(i.qty>0) p.push(i.qty.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cota(s)'+(i.custoConhecido?', preço médio '+fmt(i.invested/i.qty):''));
+    if(!i.custoConhecido) p.push('<b>custo não informado</b>: preencha no app (✎) antes de declarar');
+    if(i.moeda && i.moeda!=='BRL') p.push('ativo no exterior, em '+esc(i.moeda)+': na declaração o custo em reais usa a cotação da data de cada compra, não a de hoje');
+    return p.join('. ') || 'Posição informada pelo banco';
+  }
+  return 'Informado manualmente no app';
 }
 // Tipo do título pelo nome: LCI/LCA etc. são produtos diferentes de CDB (e isentos), então
 // não podem cair no mesmo grupo só por terem a mesma taxa.
@@ -3102,10 +3116,12 @@ function exportIRStatement(){
   if(list.length){
     for(const l of irAgrupaRF(list)){
       const [cod, codLbl] = irCode(l.itens[0]);
+      // custo desconhecido (posição do banco sem custo) não entra como se fosse o valor de hoje
+      const semCusto = l.itens.some(i=>i.pluggyId && !i.custoConhecido);
       const custo = l.itens.reduce((s,i)=>s+invCost(i),0), atual = l.itens.reduce((s,i)=>s+invCur(i),0);
-      totCusto += custo; totAtual += atual;
+      if(!semCusto) totCusto += custo; totAtual += atual;
       rows += `<tr><td>${cod}</td><td>${esc(codLbl)}</td><td><b>${esc(l.nome)}</b><br><span class="sub">${irDiscrimGrupo(l)}</span></td>
-        <td class="r">${fmt(custo)}</td><td class="r">${fmt(atual)}</td></tr>`;
+        <td class="r">${semCusto?'não informado':fmt(custo)}</td><td class="r">${fmt(atual)}</td></tr>`;
     }
   }
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Demonstrativo de Investimentos — IR</title><style>
