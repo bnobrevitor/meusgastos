@@ -38,7 +38,9 @@ self.addEventListener('fetch', e => {
 
   if (isPage) {
     e.respondWith(
-      fetch(req)
+      // no-cache: confere com o servidor antes de usar o cache HTTP (o GitHub manda max-age=600,
+      // que prendia a versão antiga por 10 min mesmo com internet)
+      fetch(req.url, { cache: 'no-cache' })
         .then(r => {
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});

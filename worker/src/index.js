@@ -190,6 +190,9 @@ async function fetchAllBankData(env) {
       }
       investments.push(...lote);
       invItems.push(itemId);
+      // diagnóstico (sem valores): quantas contas/posições cada conexão devolveu e com que status
+      console.log('item ' + itemId.slice(0, 8) + ': ' + accs.length + ' contas, ' + (invResp.results || []).length
+        + ' investimentos [' + (invResp.results || []).map(i => (i.type || '?') + '/' + (i.status || '?')).join(', ') + ']');
     } catch (e) {
       console.warn('investimentos do item ' + itemId + ' falharam:', e.message);
     }
